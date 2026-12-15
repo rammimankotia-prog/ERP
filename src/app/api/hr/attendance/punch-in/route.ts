@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PrismaClient } from '@prisma/client'
 import { saveAttendanceRecord } from '@/lib/attendanceStorage'
+import { isWithinAnyHotelFence, getEffectiveOutletLocations } from '@/lib/geofence'
 
 import fs from 'fs'
 import path from 'path'
@@ -17,49 +18,11 @@ function getGeofenceSettings() {
       return {
         enabled: parsed?.geofence?.enabled !== undefined ? parsed.geofence.enabled : true,
         radius: typeof parsed?.geofence?.radius === 'number' ? parsed.geofence.radius : 350,
+        outlets: Array.isArray(parsed?.geofence?.outlets) ? parsed.geofence.outlets : undefined,
       }
     }
   } catch {}
-  return { enabled: true, radius: 350 }
-}
-
-const HOTEL_GEOFENCE_LOCATIONS = [
-  { name: 'Hotel Grand Godwin', lat: 28.6457421, lng: 77.2153514, radiusMeters: 350 },
-  { name: 'Hotel Godwin Deluxe', lat: 28.6445, lng: 77.2142, radiusMeters: 350 },
-]
-
-function getHaversineDistanceMeters(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371000
-  const toRad = (deg: number) => (deg * Math.PI) / 180
-  const dLat = toRad(lat2 - lat1)
-  const dLon = toRad(lon2 - lon1)
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-    Math.sin(dLon / 2) ** 2
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  return R * c
-}
-
-function isWithinAnyHotelFence(lat: number, lng: number, accuracy?: number, customRadius?: number): { allowed: boolean; distance: number; effectiveDistance: number; name: string; radius: number } {
-  const defaultR = customRadius || 350
-  let minDist = Infinity, minEffectiveDist = Infinity, nearestName = '', nearestRadius = defaultR
-  const acc = typeof accuracy === 'number' && accuracy > 0 ? Math.min(accuracy, 300) : 0
-  for (const loc of HOTEL_GEOFENCE_LOCATIONS) {
-    const locRadius = customRadius || loc.radiusMeters || defaultR
-    const d = getHaversineDistanceMeters(lat, lng, loc.lat, loc.lng)
-    const effectiveDist = Math.max(0, d - acc)
-    if (effectiveDist < minEffectiveDist) { 
-      minDist = Math.round(d)
-      minEffectiveDist = Math.round(effectiveDist)
-      nearestName = loc.name
-      nearestRadius = locRadius 
-    }
-    if (effectiveDist <= locRadius) {
-      return { allowed: true, distance: Math.round(d), effectiveDistance: Math.round(effectiveDist), name: loc.name, radius: locRadius }
-    }
-  }
-  return { allowed: false, distance: minDist, effectiveDistance: minEffectiveDist, name: nearestName, radius: nearestRadius }
+  return { enabled: true, radius: 350, outlets: undefined }
 }
 
 function getAttendanceStatus(punchInTime: Date, shiftStartTime: string, graceMinutes: number): string {
@@ -174,7 +137,8 @@ export async function POST(req: NextRequest) {
         }, { status: 400 })
       }
 
-      const fenceResult = isWithinAnyHotelFence(lat, lng, accuracy, geoSettings.radius)
+      const effectiveLocations = getEffectiveOutletLocations(geoSettings.outlets)
+      const fenceResult = isWithinAnyHotelFence(lat, lng, accuracy, geoSettings.radius, effectiveLocations)
       if (!fenceResult.allowed) {
         return NextResponse.json({
           error: 'GEO_FENCE_VIOLATION',

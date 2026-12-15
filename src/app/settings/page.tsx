@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useTheme } from '@/components/ThemeProvider';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import { DEFAULT_OUTLET_GEOFENCES, GeofenceLocation } from '@/lib/geofence';
 
 const GeofenceMap = dynamic(() => import('@/components/GeofenceMap'), { ssr: false });
 
@@ -32,7 +33,19 @@ export default function SettingsPage() {
 
 
   // Geofence Config (Default 80m in-premises, enabled for all users)
-  const [geofence, setGeofence] = useState({ enabled: true, lat: 28.64574210, lng: 77.21535140, radius: 80 });
+  const [geofence, setGeofence] = useState<{
+    enabled: boolean;
+    lat: number;
+    lng: number;
+    radius: number;
+    outlets: GeofenceLocation[];
+  }>({
+    enabled: true,
+    lat: 28.64574210,
+    lng: 77.21535140,
+    radius: 350,
+    outlets: DEFAULT_OUTLET_GEOFENCES,
+  });
   const [geofenceStatus, setGeofenceStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
 
   // Auto-Deploy states
@@ -91,7 +104,10 @@ export default function SettingsPage() {
             enabled: data.geofence.enabled !== undefined ? data.geofence.enabled : true,
             lat: data.geofence.lat || 28.64574210,
             lng: data.geofence.lng || 77.21535140,
-            radius: typeof data.geofence.radius === 'number' ? data.geofence.radius : 80
+            radius: typeof data.geofence.radius === 'number' ? data.geofence.radius : 350,
+            outlets: Array.isArray(data.geofence.outlets) && data.geofence.outlets.length > 0
+              ? data.geofence.outlets
+              : DEFAULT_OUTLET_GEOFENCES,
           });
         }
       })
@@ -418,6 +434,93 @@ export default function SettingsPage() {
                 onChange={(e) => setGeofence({ ...geofence, radius: parseInt(e.target.value) || 50 })}
                 style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '2px solid #10b981', background: theme === 'light' ? '#fcfcfc' : '#1e293b', color: theme === 'light' ? '#1e293b' : '#f1f5f9', fontWeight: 700 }} 
               />
+            </div>
+          </div>
+
+          <div style={{ marginBottom: '1.5rem' }}>
+            <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
+              Outlet Geofences (250m Radius for Delish Mama, Delish Mama & Gelato, Valken)
+            </div>
+            <div style={{ display: 'grid', gap: '0.75rem' }}>
+              {geofence.outlets.map((outlet, idx) => (
+                <div
+                  key={outlet.id}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(170px, 1.3fr) repeat(3, minmax(110px, 1fr)) auto',
+                    gap: '0.6rem',
+                    alignItems: 'center',
+                    padding: '0.75rem',
+                    borderRadius: '10px',
+                    border: theme === 'light' ? '1px solid #e2e8f0' : '1px solid #334155',
+                    background: theme === 'light' ? '#f8fafc' : '#1e293b',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: '0.85rem', color: theme === 'light' ? '#0f172a' : '#f1f5f9' }}>
+                    {outlet.name}
+                  </div>
+                  <input
+                    type="number"
+                    step="any"
+                    aria-label={`${outlet.name} Latitude`}
+                    value={outlet.lat}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value) || 0;
+                      setGeofence((prev) => ({
+                        ...prev,
+                        outlets: prev.outlets.map((o, i) => (i === idx ? { ...o, lat: val } : o)),
+                      }));
+                    }}
+                    style={{ width: '100%', padding: '0.45rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                    placeholder="Latitude"
+                  />
+                  <input
+                    type="number"
+                    step="any"
+                    aria-label={`${outlet.name} Longitude`}
+                    value={outlet.lng}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value) || 0;
+                      setGeofence((prev) => ({
+                        ...prev,
+                        outlets: prev.outlets.map((o, i) => (i === idx ? { ...o, lng: val } : o)),
+                      }));
+                    }}
+                    style={{ width: '100%', padding: '0.45rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                    placeholder="Longitude"
+                  />
+                  <input
+                    type="number"
+                    aria-label={`${outlet.name} Radius`}
+                    value={outlet.radiusMeters}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10) || 250;
+                      setGeofence((prev) => ({
+                        ...prev,
+                        outlets: prev.outlets.map((o, i) => (i === idx ? { ...o, radiusMeters: val } : o)),
+                      }));
+                    }}
+                    style={{ width: '100%', padding: '0.45rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                    placeholder="Radius (m)"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setGeofence((prev) => ({ ...prev, lat: outlet.lat, lng: outlet.lng, radius: outlet.radiusMeters }))}
+                    style={{
+                      padding: '0.4rem 0.65rem',
+                      borderRadius: '6px',
+                      border: '1px solid #cbd5e1',
+                      background: theme === 'light' ? '#ffffff' : '#0f172a',
+                      color: theme === 'light' ? '#334155' : '#e2e8f0',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    View Map
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -754,6 +857,93 @@ export default function SettingsPage() {
             </div>
           </div>
           
+          <div style={{ marginBottom: '1.5rem' }}>
+            <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', marginBottom: '0.75rem' }}>
+              Outlet Geofences (250m Radius for Delish Mama, Delish Mama & Gelato, Valken)
+            </div>
+            <div style={{ display: 'grid', gap: '0.75rem' }}>
+              {geofence.outlets.map((outlet, idx) => (
+                <div
+                  key={outlet.id}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(170px, 1.3fr) repeat(3, minmax(110px, 1fr)) auto',
+                    gap: '0.6rem',
+                    alignItems: 'center',
+                    padding: '0.75rem',
+                    borderRadius: '10px',
+                    border: theme === 'light' ? '1px solid #e2e8f0' : '1px solid #334155',
+                    background: theme === 'light' ? '#f8fafc' : '#1e293b',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: '0.85rem', color: theme === 'light' ? '#0f172a' : '#f1f5f9' }}>
+                    {outlet.name}
+                  </div>
+                  <input
+                    type="number"
+                    step="any"
+                    aria-label={`${outlet.name} Latitude`}
+                    value={outlet.lat}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value) || 0;
+                      setGeofence((prev) => ({
+                        ...prev,
+                        outlets: prev.outlets.map((o, i) => (i === idx ? { ...o, lat: val } : o)),
+                      }));
+                    }}
+                    style={{ width: '100%', padding: '0.45rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                    placeholder="Latitude"
+                  />
+                  <input
+                    type="number"
+                    step="any"
+                    aria-label={`${outlet.name} Longitude`}
+                    value={outlet.lng}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value) || 0;
+                      setGeofence((prev) => ({
+                        ...prev,
+                        outlets: prev.outlets.map((o, i) => (i === idx ? { ...o, lng: val } : o)),
+                      }));
+                    }}
+                    style={{ width: '100%', padding: '0.45rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                    placeholder="Longitude"
+                  />
+                  <input
+                    type="number"
+                    aria-label={`${outlet.name} Radius`}
+                    value={outlet.radiusMeters}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value, 10) || 250;
+                      setGeofence((prev) => ({
+                        ...prev,
+                        outlets: prev.outlets.map((o, i) => (i === idx ? { ...o, radiusMeters: val } : o)),
+                      }));
+                    }}
+                    style={{ width: '100%', padding: '0.45rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                    placeholder="Radius (m)"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setGeofence((prev) => ({ ...prev, lat: outlet.lat, lng: outlet.lng, radius: outlet.radiusMeters }))}
+                    style={{
+                      padding: '0.4rem 0.65rem',
+                      borderRadius: '6px',
+                      border: '1px solid #cbd5e1',
+                      background: theme === 'light' ? '#ffffff' : '#0f172a',
+                      color: theme === 'light' ? '#334155' : '#e2e8f0',
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    View Map
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <button 
             className="btn btn-primary" 
             onClick={saveAIConfig}

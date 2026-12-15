@@ -409,9 +409,12 @@ export default function PayrollSummary() {
           <div className="form-group" style={{ marginBottom: 0, minWidth: '180px' }}>
             <label style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-muted)' }}>HOTEL BRANCH</label>
             <select className="form-input" value={branchFilter} onChange={e => setBranchFilter(e.target.value)}>
-              <option value="ALL">All Branches (GG + GD)</option>
+              <option value="ALL">All Branches</option>
               <option value="GG">Hotel Grand Godwin (GG)</option>
               <option value="GD">Hotel Godwin Deluxe (GD)</option>
+              <option value="DM">Delish Mama (DM)</option>
+              <option value="DMG">Delish Mama and Gelato (DMG)</option>
+              <option value="VK">Valken (VK)</option>
             </select>
           </div>
 

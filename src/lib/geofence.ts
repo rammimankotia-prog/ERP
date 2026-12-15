@@ -1,12 +1,81 @@
-// ===== CONFIG: Godwin Hotels actual coordinates =====
+// ===== CONFIG: Godwin Hotels & Outlets coordinates =====
 export const HOTEL_LAT = 28.64574210;
 export const HOTEL_LNG = 77.21535140;
 export const ALLOWED_RADIUS_METERS = 350; // Expanded to 350m to cover Grand Godwin, Godwin Deluxe, Indian Grill, Cafe Brownie & indoor GPS drift
 
-export const HOTEL_CAMPUS_LOCATIONS = [
-  { name: 'Hotel Grand Godwin', lat: 28.64574210, lng: 77.21535140, radiusMeters: 350 },
-  { name: 'Hotel Godwin Deluxe', lat: 28.64450000, lng: 77.21420000, radiusMeters: 350 },
+export interface GeofenceLocation {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  radiusMeters: number;
+  enabled?: boolean;
+}
+
+export const DEFAULT_OUTLET_GEOFENCES: GeofenceLocation[] = [
+  { id: 'branch-gg', name: 'Hotel Grand Godwin', lat: 28.64574210, lng: 77.21535140, radiusMeters: 350, enabled: true },
+  { id: 'branch-gd', name: 'Hotel Godwin Deluxe', lat: 28.64450000, lng: 77.21420000, radiusMeters: 350, enabled: true },
+  { id: 'branch-dm', name: 'Delish Mama', lat: 28.70610000, lng: 77.19030000, radiusMeters: 250, enabled: true },
+  { id: 'branch-dmg', name: 'Delish Mama and Gelato', lat: 28.70660000, lng: 77.19130000, radiusMeters: 250, enabled: true },
+  { id: 'branch-vk', name: 'Valken', lat: 28.70583000, lng: 77.19036000, radiusMeters: 250, enabled: true },
 ];
+
+export const HOTEL_CAMPUS_LOCATIONS = DEFAULT_OUTLET_GEOFENCES;
+
+/**
+ * Merges default outlet geofences with any admin-configured outlet overrides
+ * and filters to active outlets with valid coordinates.
+ */
+export function getEffectiveOutletLocations(
+  customOutlets?: Partial<GeofenceLocation>[] | null,
+  branchFilter?: string | null
+): GeofenceLocation[] {
+  const merged = DEFAULT_OUTLET_GEOFENCES.map((def) => {
+    const override = Array.isArray(customOutlets)
+      ? customOutlets.find((o) => o.id === def.id || o.name?.toLowerCase() === def.name.toLowerCase())
+      : undefined;
+    if (!override) return def;
+    return {
+      ...def,
+      lat: typeof override.lat === 'number' ? override.lat : def.lat,
+      lng: typeof override.lng === 'number' ? override.lng : def.lng,
+      radiusMeters: typeof override.radiusMeters === 'number' && override.radiusMeters > 0 ? override.radiusMeters : def.radiusMeters,
+      enabled: override.enabled !== undefined ? override.enabled : def.enabled,
+    };
+  });
+
+  // Include any extra custom outlets not in defaults
+  if (Array.isArray(customOutlets)) {
+    for (const o of customOutlets) {
+      if (o.id && o.name && !merged.some((m) => m.id === o.id)) {
+        merged.push({
+          id: o.id,
+          name: o.name,
+          lat: Number(o.lat) || 0,
+          lng: Number(o.lng) || 0,
+          radiusMeters: Number(o.radiusMeters) || 250,
+          enabled: o.enabled !== undefined ? o.enabled : true,
+        });
+      }
+    }
+  }
+
+  const active = merged.filter((loc) => loc.enabled !== false && loc.lat !== 0 && loc.lng !== 0);
+
+  if (branchFilter) {
+    const lower = branchFilter.trim().toLowerCase();
+    const matched = active.filter((loc) => {
+      const n = loc.name.toLowerCase();
+      if (lower.includes('gelato')) return loc.id === 'branch-dmg' || n.includes('gelato');
+      if (lower.includes('delish mama')) return loc.id === 'branch-dm' || (n.includes('delish mama') && !n.includes('gelato'));
+      if (lower.includes('valken')) return loc.id === 'branch-vk' || n.includes('valken');
+      return loc.id.toLowerCase() === lower || n === lower;
+    });
+    if (matched.length > 0) return matched;
+  }
+
+  return active;
+}
 
 // Test user accounts that are allowed for remote QA / testing
 export const TEST_STAFF_IDENTIFIERS = [
@@ -71,17 +140,23 @@ export function isWithinAnyHotelFence(
   lat: number,
   lng: number,
   accuracy?: number,
-  customRadius?: number
+  customRadius?: number,
+  customLocations?: GeofenceLocation[],
+  branchFilter?: string | null
 ): { allowed: boolean; distance: number; effectiveDistance: number; name: string; radius: number } {
   const defaultRadius = customRadius || ALLOWED_RADIUS_METERS;
+  const locations = customLocations && customLocations.length > 0
+    ? customLocations
+    : getEffectiveOutletLocations(undefined, branchFilter);
   let minDist = Infinity;
   let minEffectiveDist = Infinity;
   let nearestName = '';
   let nearestRadius = defaultRadius;
   const acc = typeof accuracy === 'number' && accuracy > 0 ? Math.min(accuracy, 300) : 0;
 
-  for (const loc of HOTEL_CAMPUS_LOCATIONS) {
-    const locRadius = customRadius || loc.radiusMeters || defaultRadius;
+  for (const loc of locations) {
+    // Respect per-outlet radiusMeters (e.g. 250m for Delish Mama / Gelato / Valken) over global fallback
+    const locRadius = loc.radiusMeters || customRadius || defaultRadius;
     const d = getDistanceMeters(lat, lng, loc.lat, loc.lng);
     const effectiveDist = Math.max(0, d - acc);
     if (effectiveDist < minEffectiveDist) {
@@ -119,8 +194,8 @@ export interface StaffLocationSuccess {
   nearestHotel?: string;
 }
 
-// ===== Robust location fetch supporting both properties, progressive GPS locking, and indoor tolerance =====
-export function verifyStaffLocation(identifier?: string, role?: string): Promise<StaffLocationSuccess> {
+// ===== Robust location fetch supporting all properties, progressive GPS locking, and indoor tolerance =====
+export function verifyStaffLocation(identifier?: string, role?: string, branch?: string): Promise<StaffLocationSuccess> {
   return new Promise((resolve, reject) => {
     // 1. If this is an Admin or Security Guard, bypass location requirement
     if (isExemptAccount(identifier, role)) {
@@ -137,6 +212,7 @@ export function verifyStaffLocation(identifier?: string, role?: string): Promise
     }
 
     let dynamicRadius = ALLOWED_RADIUS_METERS;
+    let customOutlets: Partial<GeofenceLocation>[] | undefined = undefined;
 
     // 2. Check if geofencing is globally disabled or customized in ERP settings
     if (typeof window !== 'undefined') {
@@ -159,9 +235,14 @@ export function verifyStaffLocation(identifier?: string, role?: string): Promise
           if (typeof cfg?.geofence?.radius === 'number' && cfg.geofence.radius > 0) {
             dynamicRadius = cfg.geofence.radius;
           }
+          if (Array.isArray(cfg?.geofence?.outlets)) {
+            customOutlets = cfg.geofence.outlets;
+          }
         }
       } catch {}
     }
+
+    const activeLocations = getEffectiveOutletLocations(customOutlets, branch);
 
     if (typeof window === 'undefined' || !navigator.geolocation) {
       reject('Geolocation not supported on this device');
@@ -193,11 +274,11 @@ export function verifyStaffLocation(identifier?: string, role?: string): Promise
         bestPosition = position;
       }
 
-      // Check distance to both properties in the Godwin campus with realistic indoor tolerance
-      const distances = HOTEL_CAMPUS_LOCATIONS.map((loc) => {
+      // Check distance to active outlet properties with realistic indoor tolerance
+      const distances = activeLocations.map((loc) => {
         const rawDist = getDistanceMeters(latitude, longitude, loc.lat, loc.lng);
-        const radiusToUse = dynamicRadius || loc.radiusMeters || ALLOWED_RADIUS_METERS;
-        // Indoor tolerance: buffer up to radiusToUse for hotel corridors/reception/basements/kitchens
+        const radiusToUse = loc.radiusMeters || dynamicRadius || ALLOWED_RADIUS_METERS;
+        // Indoor tolerance: buffer up to radiusToUse for corridors/reception/basements/kitchens
         const effectiveDist = Math.max(0, rawDist - Math.min(accuracy || 0, radiusToUse));
         return {
           name: loc.name,

@@ -20,10 +20,52 @@ const DEFAULT_USERS = [
     id: 'sec-001',
     employeeId: 'sec-001',
     username: 'sec@godwinhotels.com',
-    name: 'Security Team',
+    name: 'Security Team (Godwin Campus)',
     email: 'sec@godwinhotels.com',
     password: 'Balaknath@99',
     role: 'Security Guard',
+    branchId: 'branch-gg',
+    branchName: 'Godwin Hotels Campus',
+    allowedBranches: ['branch-gg', 'branch-gd', 'branch-ig', 'branch-cb'],
+    status: 'Active',
+  },
+  {
+    id: 'sec-dm',
+    employeeId: 'sec-dm',
+    username: 'sec-dm@godwinhotels.com',
+    name: 'Delish Mama Security',
+    email: 'sec-dm@godwinhotels.com',
+    password: 'Balaknath@99',
+    role: 'Security Guard',
+    branchId: 'branch-dm',
+    branchName: 'Delish Mama',
+    allowedBranches: ['branch-dm'],
+    status: 'Active',
+  },
+  {
+    id: 'sec-dmg',
+    employeeId: 'sec-dmg',
+    username: 'sec-dmg@godwinhotels.com',
+    name: 'Delish Mama & Gelato Security',
+    email: 'sec-dmg@godwinhotels.com',
+    password: 'Balaknath@99',
+    role: 'Security Guard',
+    branchId: 'branch-dmg',
+    branchName: 'Delish Mama and Gelato',
+    allowedBranches: ['branch-dmg'],
+    status: 'Active',
+  },
+  {
+    id: 'sec-vk',
+    employeeId: 'sec-vk',
+    username: 'sec-vk@godwinhotels.com',
+    name: 'Valken Security',
+    email: 'sec-vk@godwinhotels.com',
+    password: 'Balaknath@99',
+    role: 'Security Guard',
+    branchId: 'branch-vk',
+    branchName: 'Valken',
+    allowedBranches: ['branch-vk'],
     status: 'Active',
   },
   {
@@ -119,17 +161,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Your account has been deactivated. You cannot log in. Please contact Admin.' }, { status: 403 })
     }
 
-    // Identify standard security aliases
+    // Identify generic Godwin campus security aliases (must NOT swallow sec-dm / sec-dmg / sec-vk)
+    const isExactUnitSec =
+      identifier === 'sec-dm' ||
+      identifier === 'sec-dm@godwinhotels.com' ||
+      identifier === 'sec-dmg' ||
+      identifier === 'sec-dmg@godwinhotels.com' ||
+      identifier === 'sec-vk' ||
+      identifier === 'sec-vk@godwinhotels.com'
+
     const isSecurityAlias =
-      identifier === 'sec' ||
-      identifier === 'security' ||
-      identifier === 'guard' ||
-      identifier === 'sec001' ||
-      identifier === 'sec-001' ||
-      identifier === 'sec@godwinhotels.com' ||
-      identifier === 'security@godwinhotels.com' ||
-      identifier.startsWith('sec') ||
-      identifier.includes('guard')
+      !isExactUnitSec &&
+      (identifier === 'sec' ||
+        identifier === 'security' ||
+        identifier === 'guard' ||
+        identifier === 'sec001' ||
+        identifier === 'sec-001' ||
+        identifier === 'sec@godwinhotels.com' ||
+        identifier === 'security@godwinhotels.com' ||
+        identifier === 'sec-gg' ||
+        identifier === 'sec-gd')
 
     const isAdminAlias =
       identifier === 'admin' ||
@@ -140,17 +191,10 @@ export async function POST(req: NextRequest) {
       identifier === '1001' ||
       identifier === 'mail@godwinhotels.com'
 
-    // 1. First check system users (from users.json & DEFAULT_USERS)
+    // 1. First check system users (from users.json & DEFAULT_USERS) - exact match FIRST
     const users = getMergedUsers()
 
     let sysUser = users.find(u => {
-      if (isSecurityAlias && (u.id === 'sec-001' || u.role === 'Security Guard' || (u.email && u.email.toLowerCase().includes('sec')))) {
-        return true
-      }
-      if (isAdminAlias && (u.id === 'admin-001' || u.role === 'Master Admin')) {
-        return true
-      }
-
       const uMail = (u.email || '').trim().toLowerCase()
       const uUsername = (u.username || '').trim().toLowerCase()
       const uId = (u.id || '').trim().toLowerCase()
@@ -163,6 +207,13 @@ export async function POST(req: NextRequest) {
 
       return false
     })
+
+    if (!sysUser && isSecurityAlias) {
+      sysUser = users.find(u => u.id === 'sec-001') || DEFAULT_USERS.find(u => u.id === 'sec-001')
+    }
+    if (!sysUser && isAdminAlias) {
+      sysUser = users.find(u => u.id === 'admin-001') || DEFAULT_USERS.find(u => u.id === 'admin-001')
+    }
 
     // Fail-safe: if security alias used but not found in merged list, use DEFAULT sec-001
     if (!sysUser && isSecurityAlias) {
@@ -264,6 +315,9 @@ export async function POST(req: NextRequest) {
           designation: actualDesig,
           role: actualRole,
           loginRole: 'security',
+          branchId: sysUser.branchId || null,
+          branchName: sysUser.branchName || null,
+          allowedBranches: Array.isArray(sysUser.allowedBranches) ? sysUser.allowedBranches : null,
         }
       })
     }
@@ -319,6 +373,13 @@ export async function POST(req: NextRequest) {
       roleName.toLowerCase().includes('manager') ||
       (employee.designation && employee.designation.toLowerCase().includes('manager'))
 
+    const empBranchId = employee.branchId || (typeof employee.branch === 'object' ? employee.branch?.id : null)
+    const empBranchName = typeof employee.branch === 'object' ? employee.branch?.name : (employee.branch || null)
+    const isGuardOnly =
+      (deptName.toLowerCase().includes('security') || roleName.toLowerCase().includes('security')) &&
+      !roleName.toLowerCase().includes('admin') &&
+      !roleName.toLowerCase().includes('manager')
+
     return NextResponse.json({
       success: true,
       employee: {
@@ -331,6 +392,9 @@ export async function POST(req: NextRequest) {
         designation: employee.designation || 'Staff',
         role: roleName,
         loginRole: isGuardOrAdmin ? 'security' : 'staff',
+        branchId: empBranchId,
+        branchName: empBranchName,
+        allowedBranches: isGuardOnly && empBranchId ? [empBranchId] : null,
       }
     })
   } catch (err: any) {

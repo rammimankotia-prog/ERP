@@ -117,24 +117,35 @@ function writeJsonFile(filePath: string, data: any): void {
 }
 
 // --- BRANCH ACTIONS ---
+const DEFAULT_BRANCHES = [
+  { id: 'branch-gg', name: 'Hotel Grand Godwin', prefix: 'GG', address: '8502/41, Arakashan Road, Ram Nagar, Paharganj, New Delhi' },
+  { id: 'branch-gd', name: 'Hotel Godwin Deluxe', prefix: 'GD', address: '8501/42, Arakashan Road, Ram Nagar, Paharganj, New Delhi' },
+  { id: 'branch-ig', name: 'Indian Grill', prefix: 'IG', address: 'Hotel Grand Godwin Rooftop, New Delhi' },
+  { id: 'branch-cb', name: 'Cafe Brownie', prefix: 'CB', address: 'Hotel Godwin Deluxe Lobby, New Delhi' },
+  { id: 'branch-dm', name: 'Delish Mama', prefix: 'DM', address: '2nd Main Rd, opp. MCD Parking, Model Town Phase 2, Pocket E, Model Town Phase I, Model Town, Delhi, 110009' },
+  { id: 'branch-dmg', name: 'Delish Mama and Gelato', prefix: 'DMG', address: 'Pocket E, F 14/14, Model Town Phase 2, Pocket E, Model Town Phase I, Model Town, New Delhi, Delhi, 110009' },
+  { id: 'branch-vk', name: 'Valken', prefix: 'VK', address: 'F 14/16, Model Town 3rd Main Road near Delish Mama Cake Studio and Cafe Model Town Phase 2, Delhi, 110009' },
+]
+
 export async function getBranches() {
   try {
     const branches = await prisma.branch.findMany({
       orderBy: { name: 'asc' },
       include: { _count: { select: { employees: true, departments: true } } }
     })
-    if (branches && branches.length > 0) return branches
+    if (branches && branches.length > 0) {
+      const existingIds = new Set(branches.map((b: any) => b.id))
+      const missing = DEFAULT_BRANCHES.filter(b => !existingIds.has(b.id))
+      return [...branches, ...missing]
+    }
   } catch (e) {
     // DB not connected, fallback to JSON
   }
 
-  const branches = readJsonFile(BRANCHES_FILE, [
-    { id: 'branch-gg', name: 'Hotel Grand Godwin', prefix: 'GG', address: '8502/41, Arakashan Road, Ram Nagar, Paharganj, New Delhi' },
-    { id: 'branch-gd', name: 'Hotel Godwin Deluxe', prefix: 'GD', address: '8501/42, Arakashan Road, Ram Nagar, Paharganj, New Delhi' },
-    { id: 'branch-ig', name: 'Indian Grill', prefix: 'IG', address: 'Hotel Grand Godwin Rooftop, New Delhi' },
-    { id: 'branch-cb', name: 'Cafe Brownie', prefix: 'CB', address: 'Hotel Godwin Deluxe Lobby, New Delhi' },
-  ])
-  return branches
+  const branches = readJsonFile<any[]>(BRANCHES_FILE, DEFAULT_BRANCHES)
+  const existingIds = new Set(branches.map((b: any) => b.id))
+  const missing = DEFAULT_BRANCHES.filter(b => !existingIds.has(b.id))
+  return missing.length > 0 ? [...branches, ...missing] : branches
 }
 
 export async function createBranch(data: { name: string; address?: string; prefix: string }) {

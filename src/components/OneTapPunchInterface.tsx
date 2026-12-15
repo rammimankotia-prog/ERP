@@ -370,7 +370,7 @@ export default function OneTapPunchInterface({
     if (!isExempt) {
       setGeoLocating(true);
       try {
-        const loc = await verifyStaffLocation(employee.employeeId || employee.id, empAny.role);
+        const loc = await verifyStaffLocation(employee.employeeId || employee.id, empAny.role, employee.branch);
         lat = loc.latitude;
         lng = loc.longitude;
         accuracy = loc.accuracy;

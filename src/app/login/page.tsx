@@ -249,6 +249,9 @@ export default function LoginPage() {
           email: data.employee.email || '',
           role: 'Security Guard',
           status: 'Active',
+          branchId: data.employee.branchId || null,
+          branchName: data.employee.branchName || null,
+          allowedBranches: data.employee.allowedBranches || null,
         };
         login(guardUser, rememberMe);
 

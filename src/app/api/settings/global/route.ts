@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { DEFAULT_OUTLET_GEOFENCES } from "@/lib/geofence";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,12 @@ export async function GET() {
       config.geofence.lat = 28.64574210;
       config.geofence.lng = 77.21535140;
     }
+
+    const existingOutlets = Array.isArray(config.geofence?.outlets) ? config.geofence.outlets : [];
+    config.geofence.outlets = DEFAULT_OUTLET_GEOFENCES.map((def) => {
+      const saved = existingOutlets.find((o: any) => o.id === def.id || o.name === def.name);
+      return saved ? { ...def, ...saved } : def;
+    });
     
     return NextResponse.json(config);
   } catch (error) {

@@ -1591,6 +1591,9 @@ export default function ShiftsManager() {
                       <option value="mock-2">Hotel Godwin Deluxe (Pahar Ganj)</option>
                       <option value="mock-3">Indian Grill Rooftop</option>
                       <option value="mock-4">Cafe Brownie Lobby</option>
+                      <option value="branch-dm">Delish Mama (Model Town)</option>
+                      <option value="branch-dmg">Delish Mama and Gelato (Model Town)</option>
+                      <option value="branch-vk">Valken (Model Town)</option>
                     </select>
                   </div>
                   <div className="form-group">
@@ -1952,6 +1955,9 @@ export default function ShiftsManager() {
                   <option value="Grand Godwin">Hotel Grand Godwin</option>
                   <option value="Godwin Deluxe">Hotel Godwin Deluxe</option>
                   <option value="Cafe Brownie">Cafe Brownie</option>
+                  <option value="Delish Mama">Delish Mama</option>
+                  <option value="Delish Mama and Gelato">Delish Mama and Gelato</option>
+                  <option value="Valken">Valken</option>
                 </select>
               </div>
 
@@ -2267,6 +2273,9 @@ export default function ShiftsManager() {
                     <option value="Grand Godwin">Hotel Grand Godwin</option>
                     <option value="Godwin Deluxe">Hotel Godwin Deluxe</option>
                     <option value="Cafe Brownie">Cafe Brownie</option>
+                    <option value="Delish Mama">Delish Mama</option>
+                    <option value="Delish Mama and Gelato">Delish Mama and Gelato</option>
+                    <option value="Valken">Valken</option>
                   </select>
                 </div>
 
@@ -3004,6 +3013,9 @@ export default function ShiftsManager() {
                     <option value="Grand Godwin">Hotel Grand Godwin</option>
                     <option value="Godwin Deluxe">Hotel Godwin Deluxe</option>
                     <option value="Cafe Brownie">Cafe Brownie</option>
+                    <option value="Delish Mama">Delish Mama</option>
+                    <option value="Delish Mama and Gelato">Delish Mama and Gelato</option>
+                    <option value="Valken">Valken</option>
                   </select>
                 </div>
 

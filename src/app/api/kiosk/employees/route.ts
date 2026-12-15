@@ -1,18 +1,42 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { getAllEmployees } from '@/lib/employeeData'
 import { getMergedAttendance, findActiveAttendanceForEmployee } from '@/lib/attendanceStorage'
 import { getEmployeeRosterShift, formatShiftTimingLabel } from '@/lib/shiftStorage'
+import {
+  resolveEmployeeBranch,
+  isEmployeeInAllowedBranches,
+  hotelBranchPriority,
+  parseAllowedBranchesParam,
+} from '@/lib/unitAccess'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET() {
+function getAllowedBranchesFromRequest(req: NextRequest): string[] | null {
+  const param = req.nextUrl.searchParams.get('allowedBranches')
+  const fromQuery = parseAllowedBranchesParam(param)
+  if (fromQuery) return fromQuery
+
   try {
+    const cookieVal = req.cookies.get('kiosk_employee')?.value
+    if (cookieVal) {
+      const parsed = JSON.parse(decodeURIComponent(cookieVal))
+      if (Array.isArray(parsed?.allowedBranches) && parsed.allowedBranches.length > 0) {
+        return parsed.allowedBranches
+      }
+    }
+  } catch {}
+  return null
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    const allowedBranches = getAllowedBranchesFromRequest(req)
     const employees = await getAllEmployees()
     const allAttendance = getMergedAttendance()
     const todayIST = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
 
     const activeList = employees
-      .filter(e => e.status === 'ACTIVE' || !e.status)
+      .filter(e => (e.status === 'ACTIVE' || !e.status) && isEmployeeInAllowedBranches(e, allowedBranches))
       .map(emp => {
         const empIdNorm = (emp.employeeId || emp.id || '').trim().toUpperCase()
         const idAliases = new Set<string>([empIdNorm])
@@ -30,18 +54,7 @@ export async function GET() {
           rosterShift.isNightShift
         )
 
-        let branchName = 'Hotel Grand Godwin'
-        if (typeof emp.branch === 'object' && emp.branch?.name) {
-          branchName = emp.branch.name
-        } else if (typeof emp.branch === 'string' && emp.branch.trim()) {
-          branchName = emp.branch.trim()
-        } else if (emp.branchId === 'branch-gd' || empIdNorm.startsWith('GD-')) {
-          branchName = 'Hotel Godwin Deluxe'
-        } else if (emp.branchId === 'branch-ig' || empIdNorm.startsWith('IG-')) {
-          branchName = 'Indian Grill'
-        } else if (emp.branchId === 'branch-cb' || empIdNorm.startsWith('CB-')) {
-          branchName = 'Cafe Brownie'
-        }
+        const { branchId: resolvedBranchId, branchName } = resolveEmployeeBranch(emp)
 
         const effectiveStart = todayRecord?.scheduledTime || rosterShift.startTime
         const effectiveEnd = todayRecord?.scheduledOutTime || rosterShift.endTime
@@ -56,7 +69,7 @@ export async function GET() {
           designation: emp.designation || 'Staff',
           department: typeof emp.department === 'object' ? (emp.department?.name || 'General') : (emp.department || emp.departmentId || 'General'),
           branch: branchName,
-          branchId: emp.branchId || (typeof emp.branch === 'object' ? emp.branch?.id : null),
+          branchId: resolvedBranchId,
           morningTime: effectiveStart,
           eveningTime: effectiveEnd,
           shiftName: todayRecord?.shiftName || rosterShift.shiftName,
@@ -111,15 +124,6 @@ export async function GET() {
       return 9999
     }
 
-    const hotelPriority = (bName: string) => {
-      const lower = (bName || '').toLowerCase()
-      if (lower.includes('grand godwin')) return 1
-      if (lower.includes('godwin deluxe')) return 2
-      if (lower.includes('indian grill')) return 3
-      if (lower.includes('cafe brownie') || lower.includes('brownie')) return 4
-      return 10
-    }
-
     activeList.sort((a, b) => {
       // 1. Working staff before Weekly Off
       const offA = a.isOff || a.morningTime === 'OFF' ? 1 : 0
@@ -137,8 +141,8 @@ export async function GET() {
       if (inA !== inB) return inA - inB
 
       // 4. Hotel branch priority
-      const pA = hotelPriority(a.branch)
-      const pB = hotelPriority(b.branch)
+      const pA = hotelBranchPriority(a.branch)
+      const pB = hotelBranchPriority(b.branch)
       if (pA !== pB) return pA - pB
 
       const bCompare = a.branch.localeCompare(b.branch)

@@ -68,12 +68,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Please fill in all required fields.' }, { status: 400 })
     }
 
-    const branches = readJsonFile<any[]>(BRANCHES_FILE, LOCAL_BRANCHES_FILE, [
+    const DEFAULT_BRANCHES = [
       { id: 'branch-gg', name: 'Hotel Grand Godwin', prefix: 'GG' },
       { id: 'branch-gd', name: 'Hotel Godwin Deluxe', prefix: 'GD' },
       { id: 'branch-ig', name: 'Indian Grill', prefix: 'IG' },
       { id: 'branch-cb', name: 'Cafe Brownie', prefix: 'CB' },
-    ])
+      { id: 'branch-dm', name: 'Delish Mama', prefix: 'DM' },
+      { id: 'branch-dmg', name: 'Delish Mama and Gelato', prefix: 'DMG' },
+      { id: 'branch-vk', name: 'Valken', prefix: 'VK' },
+    ]
+    const rawBranches = readJsonFile<any[]>(BRANCHES_FILE, LOCAL_BRANCHES_FILE, DEFAULT_BRANCHES)
+    const existingBranchIds = new Set(rawBranches.map((b: any) => b.id))
+    const branches = [...rawBranches, ...DEFAULT_BRANCHES.filter(b => !existingBranchIds.has(b.id))]
 
     const departments = readJsonFile<any[]>(DEPARTMENTS_FILE, LOCAL_DEPARTMENTS_FILE, [
       { id: 'dept-1', name: 'Management', branchId: 'branch-gg' },

@@ -24,6 +24,9 @@ export interface User {
   email: string;
   role: string;
   status: string;
+  branchId?: string | null;
+  branchName?: string | null;
+  allowedBranches?: string[] | null;
   permissions?: UserPermissions;
 }
 
