@@ -127,6 +127,7 @@ export default function AddEmployeeForm({
           contactNo,
           branchId,
           departmentId,
+          designation,
           morningTime: (selectedShift === 'NIGHT' && (!morningTime || morningTime === '09:00')) ? (nightShiftStart || '20:00') : (morningTime || (formData.get('morningTime') as string) || '09:00'),
           eveningTime: (selectedShift === 'NIGHT' && (!eveningTime || eveningTime === '18:00')) ? (nightShiftEnd || '08:00') : (eveningTime || (formData.get('eveningTime') as string) || '18:00'),
           selectedShift,
