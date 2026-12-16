@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTheme } from '@/components/ThemeProvider'
 import OneTapPunchInterface from '@/components/OneTapPunchInterface'
+import { getOutletBrandInfo, OutletLogos } from '@/lib/unitAccess'
 
 type Employee = {
   id: string
@@ -73,6 +74,19 @@ export default function KioskDashboard() {
       console.error('Failed to mark notification read', err)
     }
   }
+
+  const [outletLogos, setOutletLogos] = useState<OutletLogos>({})
+
+  useEffect(() => {
+    fetch('/api/settings/global')
+      .then(res => res.json())
+      .then(data => {
+        if (data?.outletLogos && typeof data.outletLogos === 'object') {
+          setOutletLogos(data.outletLogos)
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   // Load employee and check status with multi-window synchronization
   useEffect(() => {
@@ -324,16 +338,23 @@ export default function KioskDashboard() {
         gap: '0.4rem',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
-          <img
-            src="/godwin_logo.svg"
-            alt="Godwin Hotels Logo"
-            width={28}
-            height={28}
-            style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'contain', flexShrink: 0 }}
-          />
-          <span style={{ fontSize: '0.85rem', fontWeight: 800, color: isLight ? '#0f172a' : '#f8fafc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            Godwin Hotels
-          </span>
+          {(() => {
+            const brand = getOutletBrandInfo(employee, outletLogos)
+            return (
+              <>
+                <img
+                  src={brand.logoUrl}
+                  alt={brand.brandName}
+                  width={28}
+                  height={28}
+                  style={{ width: '28px', height: '28px', borderRadius: '50%', objectFit: 'contain', flexShrink: 0, background: '#fff' }}
+                />
+                <span style={{ fontSize: '0.85rem', fontWeight: 800, color: isLight ? '#0f172a' : '#f8fafc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {brand.brandName}
+                </span>
+              </>
+            )
+          })()}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>

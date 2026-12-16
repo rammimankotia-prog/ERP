@@ -47,6 +47,11 @@ export async function GET() {
       geminiKey: rawConfig.geminiKey || "",
       model: rawConfig.model || "gemini-2.5-flash",
       slabs: rawConfig.slabs || { silver: 5, gold: 10, platinum: 15 },
+      outletLogos: rawConfig.outletLogos || {
+        "branch-dm": "",
+        "branch-dmg": "",
+        "branch-vk": "",
+      },
       geofence: rawConfig.geofence || {
         enabled: true,
         lat: 28.64574210,

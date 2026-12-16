@@ -152,3 +152,54 @@ export function parseAllowedBranchesParam(param?: string | null): string[] | nul
     .filter(Boolean);
   return list.length > 0 ? list : null;
 }
+
+export type OutletLogos = Record<string, string>;
+
+/**
+ * Resolves the outlet's brand name and logo URL (falling back to /godwin_logo.svg).
+ */
+export function getOutletBrandInfo(
+  empOrHint?: any,
+  outletLogos?: OutletLogos | null
+): { branchId: string; brandName: string; logoUrl: string } {
+  let branchId = 'branch-gg';
+  if (typeof empOrHint === 'string') {
+    const s = empOrHint.trim().toLowerCase();
+    if (s === 'branch-dmg' || s.startsWith('dmg-') || s.includes('sec-dmg') || s.includes('gelato') || s === 'delish-gelato' || s === '3' || s === 'terminal3') {
+      branchId = 'branch-dmg';
+    } else if (s === 'branch-dm' || s.startsWith('dm-') || s.includes('sec-dm') || s.includes('delish') || s === 'delish-mama' || s === '2' || s === 'terminal2') {
+      branchId = 'branch-dm';
+    } else if (s === 'branch-vk' || s.startsWith('vk-') || s.includes('sec-vk') || s.includes('valken') || s === '4' || s === 'terminal4') {
+      branchId = 'branch-vk';
+    }
+  } else if (empOrHint && typeof empOrHint === 'object') {
+    branchId = resolveEmployeeBranch(empOrHint).branchId;
+  }
+
+  if (branchId === 'branch-dm') {
+    return {
+      branchId,
+      brandName: 'Delish Mama',
+      logoUrl: outletLogos?.['branch-dm'] || '/godwin_logo.svg',
+    };
+  }
+  if (branchId === 'branch-dmg') {
+    return {
+      branchId,
+      brandName: 'Delish Mama and Gelato',
+      logoUrl: outletLogos?.['branch-dmg'] || '/godwin_logo.svg',
+    };
+  }
+  if (branchId === 'branch-vk') {
+    return {
+      branchId,
+      brandName: 'Valken',
+      logoUrl: outletLogos?.['branch-vk'] || '/godwin_logo.svg',
+    };
+  }
+  return {
+    branchId: 'branch-gg',
+    brandName: 'Godwin Hotels',
+    logoUrl: '/godwin_logo.svg',
+  };
+}

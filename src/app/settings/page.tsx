@@ -47,6 +47,12 @@ export default function SettingsPage() {
     outlets: DEFAULT_OUTLET_GEOFENCES,
   });
   const [geofenceStatus, setGeofenceStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
+  const [outletLogos, setOutletLogos] = useState<Record<string, string>>({
+    'branch-dm': '',
+    'branch-dmg': '',
+    'branch-vk': '',
+  });
+  const [logoStatus, setLogoStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
 
   // Auto-Deploy states
   const [deployLoading, setDeployLoading] = useState(false);
@@ -99,6 +105,13 @@ export default function SettingsPage() {
           }
         }
         if (data.geminiKey) setIsKeyActive(true);
+        if (data.outletLogos && typeof data.outletLogos === 'object') {
+          setOutletLogos({
+            'branch-dm': data.outletLogos['branch-dm'] || '',
+            'branch-dmg': data.outletLogos['branch-dmg'] || '',
+            'branch-vk': data.outletLogos['branch-vk'] || '',
+          });
+        }
         if (data.geofence) {
           setGeofence({
             enabled: data.geofence.enabled !== undefined ? data.geofence.enabled : true,
@@ -204,6 +217,36 @@ export default function SettingsPage() {
   };
 
 
+
+  const saveOutletLogos = async () => {
+    setLogoStatus('saving');
+    try {
+      const res = await fetch('/api/settings/global', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ outletLogos }),
+      });
+      if (res.ok) {
+        setLogoStatus('success');
+        setTimeout(() => setLogoStatus('idle'), 3000);
+      } else {
+        setLogoStatus('error');
+      }
+    } catch {
+      setLogoStatus('error');
+    }
+  };
+
+  const handleLogoFileChange = (branchId: string, file?: File) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setOutletLogos((prev) => ({ ...prev, [branchId]: reader.result as string }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   const saveGeofence = async () => {
     setGeofenceStatus('saving');
@@ -543,6 +586,103 @@ export default function SettingsPage() {
             {geofenceStatus === 'saving' ? 'Saving 50m Geofence...' : 
              geofenceStatus === 'success' ? '✓ Geofence Settings Saved Successfully (Active for All Users)' : 
              'Save Geofence Settings (Enforce 50m for All Users)'}
+          </button>
+        </section>
+
+        {/* Outlet Branding & Logos Card */}
+        <section className="card" style={{ background: theme === 'light' ? 'white' : '#0f172a', padding: '2.5rem', borderRadius: '2rem', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.05)', border: theme === 'light' ? '1px solid #e2e8f0' : '1px solid #1e293b' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+              <div style={{ width: '48px', height: '48px', background: theme === 'light' ? '#eff6ff' : 'rgba(59, 130, 246, 0.15)', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem' }}>🎨</div>
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800, color: theme === 'light' ? '#1e293b' : '#f1f5f9' }}>Outlet Logos &amp; Branding</h3>
+                <p style={{ margin: '0.25rem 0 0', fontSize: '0.88rem', color: theme === 'light' ? '#64748b' : '#94a3b8' }}>
+                  Godwin keeps its default logo. Upload custom logos for Delish Mama, Delish Mama &amp; Gelato, and Valken — shown on Employee Login &amp; Kiosk.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gap: '1rem', marginBottom: '1.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.9rem 1rem', borderRadius: '12px', border: theme === 'light' ? '1px solid #e2e8f0' : '1px solid #334155', background: theme === 'light' ? '#f8fafc' : '#1e293b' }}>
+              <img src="/godwin_logo.svg" alt="Godwin Hotels" width={44} height={44} style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'contain', background: '#fff', padding: 2 }} />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 800, color: theme === 'light' ? '#0f172a' : '#f8fafc' }}>Godwin Hotels (Grand Godwin &amp; Godwin Deluxe)</div>
+                <div style={{ fontSize: '0.78rem', color: '#64748b' }}>Default logo (unchanged)</div>
+              </div>
+            </div>
+
+            {[
+              { id: 'branch-dm', name: 'Delish Mama' },
+              { id: 'branch-dmg', name: 'Delish Mama and Gelato' },
+              { id: 'branch-vk', name: 'Valken' },
+            ].map((outlet) => {
+              const currentLogo = outletLogos[outlet.id] || '';
+              return (
+                <div key={outlet.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem', padding: '0.9rem 1rem', borderRadius: '12px', border: theme === 'light' ? '1px solid #e2e8f0' : '1px solid #334155', background: theme === 'light' ? '#f8fafc' : '#1e293b' }}>
+                  <img
+                    src={currentLogo || '/godwin_logo.svg'}
+                    alt={outlet.name}
+                    width={48}
+                    height={48}
+                    style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'contain', background: '#fff', border: '1px solid #cbd5e1', padding: 2 }}
+                  />
+                  <div style={{ flex: 1, minWidth: '180px' }}>
+                    <div style={{ fontWeight: 800, marginBottom: '0.35rem', color: theme === 'light' ? '#0f172a' : '#f8fafc' }}>{outlet.name}</div>
+                    <input
+                      type="text"
+                      value={currentLogo.startsWith('data:') ? '(Uploaded Image)' : currentLogo}
+                      onChange={(e) => setOutletLogos((prev) => ({ ...prev, [outlet.id]: e.target.value }))}
+                      placeholder="Paste logo URL or upload image →"
+                      style={{ width: '100%', padding: '0.45rem 0.65rem', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                    <label style={{ padding: '0.5rem 0.9rem', borderRadius: '8px', background: '#2563eb', color: '#fff', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer' }}>
+                      Upload Logo
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={(e) => handleLogoFileChange(outlet.id, e.target.files?.[0])}
+                      />
+                    </label>
+                    {currentLogo && (
+                      <button
+                        type="button"
+                        onClick={() => setOutletLogos((prev) => ({ ...prev, [outlet.id]: '' }))}
+                        style={{ padding: '0.5rem 0.75rem', borderRadius: '8px', border: '1px solid #ef4444', background: 'transparent', color: '#ef4444', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={saveOutletLogos}
+            disabled={logoStatus === 'saving'}
+            style={{
+              width: '100%',
+              padding: '0.95rem',
+              borderRadius: '12px',
+              fontWeight: 700,
+              fontSize: '0.95rem',
+              background: '#2563eb',
+              border: 'none',
+              color: 'white',
+              cursor: 'pointer'
+            }}
+          >
+            {logoStatus === 'saving'
+              ? 'Saving Outlet Logos...'
+              : logoStatus === 'success'
+              ? '✓ Outlet Logos Saved Successfully'
+              : 'Save Outlet Logos'}
           </button>
         </section>
 

@@ -6,7 +6,7 @@ import { useTheme } from '@/components/ThemeProvider';
 import { useAuth } from '@/components/AuthProvider';
 import OneTapPunchInterface, { EmployeeInfo } from '@/components/OneTapPunchInterface';
 import { verifyStaffLocation } from '@/lib/geofence';
-import { BRANCH_DEFINITIONS, hotelBranchPriority } from '@/lib/unitAccess';
+import { BRANCH_DEFINITIONS, hotelBranchPriority, getOutletBrandInfo, OutletLogos } from '@/lib/unitAccess';
 
 export default function KioskPage() {
   const { theme, toggleTheme } = useTheme();
@@ -84,10 +84,15 @@ export default function KioskPage() {
   const [guardRememberMe, setGuardRememberMe] = useState(true);
   const [geofence, setGeofence] = useState<{enabled: boolean, lat: number, lng: number, radius: number} | null>(null);
 
+  const [outletLogos, setOutletLogos] = useState<OutletLogos>({});
+
   useEffect(() => {
     fetch('/api/settings/global')
       .then(res => res.json())
       .then(data => {
+        if (data?.outletLogos && typeof data.outletLogos === 'object') {
+          setOutletLogos(data.outletLogos);
+        }
         if (data.geofence) {
           setGeofence({
             enabled: data.geofence.enabled !== undefined ? data.geofence.enabled : true,
@@ -469,8 +474,8 @@ export default function KioskPage() {
             }}
           >
             <img
-              src="/godwin_logo.svg"
-              alt="Godwin Hotels Logo"
+              src={getOutletBrandInfo(guardAllowedBranches?.[0] || urlTerminal || 'branch-gg', outletLogos).logoUrl}
+              alt={terminalInfo.title}
               width={36}
               height={36}
               style={{ width: '100%', height: '100%', objectFit: 'contain' }}

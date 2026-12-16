@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import { verifyStaffLocation } from '@/lib/geofence';
+import { getOutletBrandInfo, OutletLogos } from '@/lib/unitAccess';
 import './login.css';
 
 type LoginMode = 'staff' | 'security';
@@ -21,10 +22,20 @@ export default function LoginPage() {
     radius: 80,
   });
 
+  const [outletLogos, setOutletLogos] = useState<OutletLogos>({});
+  const [urlUnitHint, setUrlUnitHint] = useState<string>('');
+
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const p = new URLSearchParams(window.location.search);
+      setUrlUnitHint(p.get('unit') || p.get('terminal') || '');
+    }
     fetch('/api/settings/global')
       .then(res => res.json())
       .then(data => {
+        if (data?.outletLogos && typeof data.outletLogos === 'object') {
+          setOutletLogos(data.outletLogos);
+        }
         if (data.geofence) {
           setGeofence({
             enabled: data.geofence.enabled !== undefined ? data.geofence.enabled : true,
@@ -292,22 +303,31 @@ export default function LoginPage() {
         {/* Top accent bar */}
         <div className={`lp-accent-bar ${mode === 'security' ? 'bar-blue' : 'bar-green'}`} />
 
-        {/* Hotel brand */}
-        <div className="lp-brand">
-          <div className="lp-brand-logo" style={{ background: 'transparent', padding: 0, overflow: 'hidden' }}>
-            <img
-              src="/godwin_logo.svg"
-              alt="Godwin Hotels Logo"
-              width={42}
-              height={42}
-              style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '50%' }}
-            />
-          </div>
-          <div className="lp-brand-text">
-            <div className="lp-brand-name">Hotel Grand Godwin</div>
-            <div className="lp-brand-sub">Godwin Deluxe · Indian Grill · Cafe Brownie</div>
-          </div>
-        </div>
+        {/* Hotel / Outlet brand */}
+        {(() => {
+          const hint = mode === 'security' ? (secId || urlUnitHint) : (staffId || urlUnitHint);
+          const brand = getOutletBrandInfo(hint, outletLogos);
+          const isDefaultGodwin = brand.branchId === 'branch-gg';
+          return (
+            <div className="lp-brand">
+              <div className="lp-brand-logo" style={{ background: 'transparent', padding: 0, overflow: 'hidden' }}>
+                <img
+                  src={brand.logoUrl}
+                  alt={`${brand.brandName} Logo`}
+                  width={42}
+                  height={42}
+                  style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '50%' }}
+                />
+              </div>
+              <div className="lp-brand-text">
+                <div className="lp-brand-name">{isDefaultGodwin ? 'Hotel Grand Godwin' : brand.brandName}</div>
+                <div className="lp-brand-sub">
+                  {isDefaultGodwin ? 'Godwin Deluxe · Delish Mama · Gelato · Valken' : 'Employee & Attendance Portal'}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Deactivated Notice Banner */}
         {deactivatedAlert && (
