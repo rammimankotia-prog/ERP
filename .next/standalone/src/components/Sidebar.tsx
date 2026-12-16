@@ -208,22 +208,13 @@ export default function Sidebar() {
                   />
                 )}
                 {canSee('hr.attendance') && (
-                  <>
-                    <SubLink
-                      href="/hr/attendance"
-                      label="Attendance Sheet"
-                      active={pathname.startsWith('/hr/attendance')}
-                      theme={theme}
-                      onClick={closeMobileSidebar}
-                    />
-                    <SubLink
-                      href="/kiosk"
-                      label="⚡ Punch Terminal"
-                      active={pathname.startsWith('/kiosk')}
-                      theme={theme}
-                      onClick={closeMobileSidebar}
-                    />
-                  </>
+                  <SubLink
+                    href="/hr/attendance"
+                    label="Attendance Sheet"
+                    active={pathname.startsWith('/hr/attendance')}
+                    theme={theme}
+                    onClick={closeMobileSidebar}
+                  />
                 )}
                 {canSee('hr.shifts') && (
                   <SubLink
