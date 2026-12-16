@@ -182,7 +182,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 12584,
+      "htmlSize": 11839,
       "experimentalBypassFor": [
         {
           "type": "header",
