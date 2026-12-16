@@ -158,19 +158,6 @@ export default function Sidebar() {
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
               <span style={{ fontSize: '1.1rem', flexShrink: 0 }}>⚡</span>
               <span>Punch In / Out</span>
-              <span style={{
-                fontSize: '0.68rem',
-                fontWeight: 800,
-                padding: '2px 7px',
-                borderRadius: '999px',
-                backgroundColor: 'rgba(16, 185, 129, 0.18)',
-                color: '#059669',
-                border: '1px solid rgba(16, 185, 129, 0.35)',
-                letterSpacing: '0.03em',
-                textTransform: 'uppercase',
-              }}>
-                1-Tap
-              </span>
             </span>
             <span style={{ fontSize: '0.72rem', opacity: 0.7 }}>{terminalsOpen ? '▾' : '▸'}</span>
           </button>
