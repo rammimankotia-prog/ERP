@@ -18,6 +18,16 @@ interface Department {
   branchId?: string
 }
 
+const DEFAULT_DEPARTMENTS: Department[] = [
+  { id: 'dept-1', name: 'Management' },
+  { id: 'dept-2', name: 'Front Office' },
+  { id: 'dept-3', name: 'Housekeeping' },
+  { id: 'dept-4', name: 'Security Guard' },
+  { id: 'dept-5', name: 'Accounts' },
+  { id: 'dept-6', name: 'Reservation' },
+  { id: 'dept-7', name: 'Food & Beverage' },
+]
+
 export default function AddEmployeeForm({
   branches,
   departments,
@@ -28,7 +38,7 @@ export default function AddEmployeeForm({
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [selectedBranchId, setSelectedBranchId] = useState<string>(branches[0]?.id || '')
+  const [selectedBranchId, setSelectedBranchId] = useState<string>(branches[0]?.id || BRANCH_DEFINITIONS[0].id)
   const [selectedShift, setSelectedShift] = useState<'MORNING' | 'AFTERNOON' | 'BREAK' | 'NIGHT'>('MORNING')
   const [morningTime, setMorningTime] = useState('09:00')
   const [eveningTime, setEveningTime] = useState('18:00')
@@ -63,12 +73,12 @@ export default function AddEmployeeForm({
 
   const selectedBranch = effectiveBranches.find((b) => b.id === selectedBranchId)
 
-  // Filter departments by branch if departments have branchId, falling back to all unique departments when a new unit has none yet
-  const branchMatchedDepts = departments.filter((d) => {
+  const effectiveDepartments = departments && departments.length > 0 ? departments : DEFAULT_DEPARTMENTS
+  const branchMatchedDepts = effectiveDepartments.filter((d) => {
     if (!d.branchId || !selectedBranchId) return true
     return d.branchId === selectedBranchId
   })
-  const deptSource = branchMatchedDepts.length > 0 ? branchMatchedDepts : departments
+  const deptSource = branchMatchedDepts.length > 0 ? branchMatchedDepts : effectiveDepartments
   const availableDepartments = deptSource.filter((d, idx, arr) => {
     return arr.findIndex((item) => item.name.trim().toLowerCase() === d.name.trim().toLowerCase()) === idx
   })
@@ -92,8 +102,17 @@ export default function AddEmployeeForm({
       const dojStr = formData.get('doj') as string
       const dobStr = formData.get('dob') as string
 
-      if (!firstName || !lastName || !email || (!autoGeneratePassword && !password) || !contactNo || !branchId || !departmentId || !designation) {
-        throw new Error('Please fill in all required fields.')
+      const missingFields: string[] = []
+      if (!firstName) missingFields.push('First Name')
+      if (!email) missingFields.push('Email')
+      if (!autoGeneratePassword && !password) missingFields.push('Password')
+      if (!contactNo) missingFields.push('Primary Contact Number')
+      if (!branchId) missingFields.push('Branch / Property')
+      if (!departmentId) missingFields.push('Department')
+      if (!designation) missingFields.push('Designation')
+
+      if (missingFields.length > 0) {
+        throw new Error(`Please fill in all required fields: ${missingFields.join(', ')}`)
       }
 
       // Call robust REST API route (eliminates Next.js Server Action hash mismatch across builds)
@@ -505,10 +524,9 @@ export default function AddEmployeeForm({
           {/* Last Name */}
           <div className="form-group">
             <label style={{ display: 'block', fontWeight: 600, fontSize: '0.88rem', marginBottom: '0.4rem', color: 'var(--text-main)' }}>
-              Last Name <span style={{ color: 'var(--error)' }}>*</span>
+              Last Name
             </label>
             <input
-              required
               name="lastName"
               type="text"
               placeholder="e.g. Mankotia"

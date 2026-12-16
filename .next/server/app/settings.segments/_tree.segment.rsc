@@ -3,4 +3,4 @@
 :HL["/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"settings","h":96,"c":"$Q2"}]]
-0:{"b":"vU79olWsxMfWbNf7jD8mN","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"KMu_hobPgCSj-SN7IspYa","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

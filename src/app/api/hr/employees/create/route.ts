@@ -64,9 +64,21 @@ export async function POST(req: NextRequest) {
   try {
     const data = await req.json()
 
-    if (!data.firstName || !data.lastName || !data.email || !data.contactNo || !data.branchId || !data.departmentId || !data.designation) {
-      return NextResponse.json({ error: 'Please fill in all required fields.' }, { status: 400 })
+    const missingFields: string[] = []
+    if (!data.firstName) missingFields.push('First Name')
+    if (!data.email) missingFields.push('Email')
+    if (!data.contactNo) missingFields.push('Contact Number')
+    if (!data.branchId) missingFields.push('Branch / Property')
+    if (!data.departmentId) missingFields.push('Department')
+    if (!data.designation) missingFields.push('Designation')
+
+    if (missingFields.length > 0) {
+      return NextResponse.json(
+        { error: `Please fill in all required fields: ${missingFields.join(', ')}` },
+        { status: 400 }
+      )
     }
+    data.lastName = (data.lastName || '').trim()
 
     const DEFAULT_BRANCHES = [
       { id: 'branch-gg', name: 'Hotel Grand Godwin', prefix: 'GG' },
