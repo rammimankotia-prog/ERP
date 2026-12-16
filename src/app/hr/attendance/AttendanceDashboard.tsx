@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useSearchParams } from 'next/navigation'
 
 type TeamAttendanceLog = {
   employeeId: string
@@ -309,19 +310,14 @@ export default function AttendanceDashboard() {
     fetchTeamAttendance(date)
   }, [date, fetchTeamAttendance])
 
-  const [selectedUnit, setSelectedUnit] = useState<string>('ALL')
+  const searchParams = useSearchParams()
+  const urlUnit = searchParams.get('unit') || 'ALL'
+  const [selectedUnit, setSelectedUnit] = useState<string>(urlUnit)
 
   useEffect(() => {
-    const syncUnitFromUrl = () => {
-      if (typeof window !== 'undefined') {
-        const u = new URLSearchParams(window.location.search).get('unit')
-        setSelectedUnit(u || 'ALL')
-      }
-    }
-    syncUnitFromUrl()
-    window.addEventListener('popstate', syncUnitFromUrl)
-    return () => window.removeEventListener('popstate', syncUnitFromUrl)
-  }, [])
+    setSelectedUnit(urlUnit)
+    setDepartmentFilter('ALL')
+  }, [urlUnit])
 
   const unitMatches = useCallback((log: TeamAttendanceLog, unit: string) => {
     if (!unit || unit === 'ALL') return true

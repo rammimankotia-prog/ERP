@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import AttendanceDashboard from './AttendanceDashboard'
 
 export const metadata = {
@@ -14,7 +15,9 @@ export default function AttendancePage() {
           <p>Track daily punch-in/out across Web, GPS, and Biometric modes.</p>
         </div>
       </div>
-      <AttendanceDashboard />
+      <Suspense fallback={null}>
+        <AttendanceDashboard />
+      </Suspense>
     </div>
   )
 }

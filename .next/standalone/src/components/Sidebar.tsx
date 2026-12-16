@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from '@/components/ThemeProvider';
@@ -12,6 +12,8 @@ export default function Sidebar() {
   const { theme } = useTheme();
   const { user, logout, hasPermission, isMasterAdmin } = useAuth();
   const { isCollapsed, isMobileOpen, closeMobileSidebar } = useSidebar();
+  const [terminalsOpen, setTerminalsOpen] = useState(false);
+  const [attendanceMenuOpen, setAttendanceMenuOpen] = useState(pathname.startsWith('/hr/attendance'));
 
   // Auto-close mobile sidebar whenever pathname changes
   useEffect(() => {
@@ -131,54 +133,87 @@ export default function Sidebar() {
           overflowY: 'auto',
           paddingRight: '0.25rem'
         }}>
-          {/* Quick Punch Terminal */}
-          <NavLink
-            href="/kiosk"
-            icon="⚡"
-            label="Punch In / Out"
-            badge="1-Tap"
-            active={pathname.startsWith('/kiosk')}
-            theme={theme}
-            onClick={closeMobileSidebar}
-          />
-          <div style={{
-            marginLeft: '1rem',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.2rem',
-            borderLeft: '2px solid rgba(16, 185, 129, 0.35)',
-            paddingLeft: '0.75rem',
-            marginBottom: '0.25rem'
-          }}>
-            <SubLink
-              href="/kiosk?terminal=1"
-              label="Terminal 1 · Godwin"
-              active={false}
-              theme={theme}
-              onClick={closeMobileSidebar}
-            />
-            <SubLink
-              href="/kiosk?terminal=2"
-              label="Terminal 2 · Delish Mama"
-              active={false}
-              theme={theme}
-              onClick={closeMobileSidebar}
-            />
-            <SubLink
-              href="/kiosk?terminal=3"
-              label="Terminal 3 · Delish Gelato"
-              active={false}
-              theme={theme}
-              onClick={closeMobileSidebar}
-            />
-            <SubLink
-              href="/kiosk?terminal=4"
-              label="Terminal 4 · Valken"
-              active={false}
-              theme={theme}
-              onClick={closeMobileSidebar}
-            />
-          </div>
+          {/* Quick Punch Terminal (Collapsible) */}
+          <button
+            type="button"
+            onClick={() => setTerminalsOpen(o => !o)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.75rem',
+              padding: '0.75rem 1rem',
+              borderRadius: '10px',
+              width: '100%',
+              border: 'none',
+              cursor: 'pointer',
+              fontSize: '0.93rem',
+              fontWeight: pathname.startsWith('/kiosk') ? 700 : 500,
+              color: pathname.startsWith('/kiosk') ? 'var(--primary)' : (theme === 'light' ? '#334155' : '#cbd5e1'),
+              backgroundColor: pathname.startsWith('/kiosk') ? 'rgba(37, 99, 235, 0.1)' : 'transparent',
+              transition: 'all 0.15s ease',
+              textAlign: 'left',
+            }}
+          >
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+              <span style={{ fontSize: '1.1rem', flexShrink: 0 }}>⚡</span>
+              <span>Punch In / Out</span>
+              <span style={{
+                fontSize: '0.68rem',
+                fontWeight: 800,
+                padding: '2px 7px',
+                borderRadius: '999px',
+                backgroundColor: 'rgba(16, 185, 129, 0.18)',
+                color: '#059669',
+                border: '1px solid rgba(16, 185, 129, 0.35)',
+                letterSpacing: '0.03em',
+                textTransform: 'uppercase',
+              }}>
+                1-Tap
+              </span>
+            </span>
+            <span style={{ fontSize: '0.72rem', opacity: 0.7 }}>{terminalsOpen ? '▾' : '▸'}</span>
+          </button>
+          {terminalsOpen && (
+            <div style={{
+              marginLeft: '1rem',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.2rem',
+              borderLeft: '2px solid rgba(16, 185, 129, 0.35)',
+              paddingLeft: '0.75rem',
+              marginBottom: '0.25rem'
+            }}>
+              <SubLink
+                href="/kiosk?terminal=1"
+                label="Terminal 1 · Godwin"
+                active={false}
+                theme={theme}
+                onClick={closeMobileSidebar}
+              />
+              <SubLink
+                href="/kiosk?terminal=2"
+                label="Terminal 2 · Delish Mama"
+                active={false}
+                theme={theme}
+                onClick={closeMobileSidebar}
+              />
+              <SubLink
+                href="/kiosk?terminal=3"
+                label="Terminal 3 · Delish Gelato"
+                active={false}
+                theme={theme}
+                onClick={closeMobileSidebar}
+              />
+              <SubLink
+                href="/kiosk?terminal=4"
+                label="Terminal 4 · Valken"
+                active={false}
+                theme={theme}
+                onClick={closeMobileSidebar}
+              />
+            </div>
+          )}
 
           {showHR && (
             <>
@@ -218,50 +253,75 @@ export default function Sidebar() {
                 )}
                 {canSee('hr.attendance') && (
                   <>
-                    <SubLink
-                      href="/hr/attendance"
-                      label="Attendance Sheet"
-                      active={pathname.startsWith('/hr/attendance')}
-                      theme={theme}
-                      onClick={closeMobileSidebar}
-                    />
-                    <div style={{
-                      marginLeft: '0.75rem',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.15rem',
-                      borderLeft: '2px solid rgba(59, 130, 246, 0.25)',
-                      paddingLeft: '0.65rem',
-                    }}>
-                      <SubLink
-                        href="/hr/attendance?unit=godwin"
-                        label="Godwin"
-                        active={false}
-                        theme={theme}
-                        onClick={closeMobileSidebar}
-                      />
-                      <SubLink
-                        href="/hr/attendance?unit=delish-mama"
-                        label="Delish Mama"
-                        active={false}
-                        theme={theme}
-                        onClick={closeMobileSidebar}
-                      />
-                      <SubLink
-                        href="/hr/attendance?unit=delish-gelato"
-                        label="Delish Mama Gelato"
-                        active={false}
-                        theme={theme}
-                        onClick={closeMobileSidebar}
-                      />
-                      <SubLink
-                        href="/hr/attendance?unit=valken"
-                        label="Valken"
-                        active={false}
-                        theme={theme}
-                        onClick={closeMobileSidebar}
-                      />
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setAttendanceMenuOpen(o => !o)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                        padding: '0.55rem 0.75rem',
+                        borderRadius: '8px',
+                        border: 'none',
+                        cursor: 'pointer',
+                        fontSize: '0.88rem',
+                        fontWeight: pathname.startsWith('/hr/attendance') ? 700 : 500,
+                        color: pathname.startsWith('/hr/attendance') ? 'var(--primary)' : (theme === 'light' ? '#475569' : '#94a3b8'),
+                        backgroundColor: pathname.startsWith('/hr/attendance') ? 'rgba(37, 99, 235, 0.08)' : 'transparent',
+                        transition: 'all 0.15s ease',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <span>Attendance Sheet</span>
+                      <span style={{ fontSize: '0.72rem', opacity: 0.7 }}>{attendanceMenuOpen ? '▾' : '▸'}</span>
+                    </button>
+                    {attendanceMenuOpen && (
+                      <div style={{
+                        marginLeft: '0.75rem',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.15rem',
+                        borderLeft: '2px solid rgba(59, 130, 246, 0.25)',
+                        paddingLeft: '0.65rem',
+                      }}>
+                        <SubLink
+                          href="/hr/attendance"
+                          label="All Units"
+                          active={false}
+                          theme={theme}
+                          onClick={closeMobileSidebar}
+                        />
+                        <SubLink
+                          href="/hr/attendance?unit=godwin"
+                          label="Godwin"
+                          active={false}
+                          theme={theme}
+                          onClick={closeMobileSidebar}
+                        />
+                        <SubLink
+                          href="/hr/attendance?unit=delish-mama"
+                          label="Delish Mama"
+                          active={false}
+                          theme={theme}
+                          onClick={closeMobileSidebar}
+                        />
+                        <SubLink
+                          href="/hr/attendance?unit=delish-gelato"
+                          label="Delish Mama Gelato"
+                          active={false}
+                          theme={theme}
+                          onClick={closeMobileSidebar}
+                        />
+                        <SubLink
+                          href="/hr/attendance?unit=valken"
+                          label="Valken"
+                          active={false}
+                          theme={theme}
+                          onClick={closeMobileSidebar}
+                        />
+                      </div>
+                    )}
                   </>
                 )}
                 {canSee('hr.shifts') && (
