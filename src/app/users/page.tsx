@@ -27,7 +27,73 @@ interface User {
   role: string;
   status: string;
   createdAt?: string;
+  branchId?: string | null;
+  branchName?: string | null;
+  allowedBranches?: string[] | null;
   permissions?: PermissionSet;
+}
+
+const TERMINAL_PRESETS = [
+  {
+    key: 't1',
+    label: 'Terminal 1 · Godwin Campus',
+    shortLabel: 'Terminal 1 · Godwin',
+    prefix: 'gg',
+    branchId: 'branch-gg',
+    branchName: 'Godwin Hotels Campus',
+    allowedBranches: ['branch-gg', 'branch-gd', 'branch-ig', 'branch-cb'],
+  },
+  {
+    key: 't2',
+    label: 'Terminal 2 · Delish Mama',
+    shortLabel: 'Terminal 2 · Delish Mama',
+    prefix: 'dm',
+    branchId: 'branch-dm',
+    branchName: 'Delish Mama',
+    allowedBranches: ['branch-dm'],
+  },
+  {
+    key: 't3',
+    label: 'Terminal 3 · Delish Mama Gelato',
+    shortLabel: 'Terminal 3 · Gelato',
+    prefix: 'dmg',
+    branchId: 'branch-dmg',
+    branchName: 'Delish Mama and Gelato',
+    allowedBranches: ['branch-dmg'],
+  },
+  {
+    key: 't4',
+    label: 'Terminal 4 · Valken',
+    shortLabel: 'Terminal 4 · Valken',
+    prefix: 'vk',
+    branchId: 'branch-vk',
+    branchName: 'Valken',
+    allowedBranches: ['branch-vk'],
+  },
+];
+
+const BRANCH_OPTIONS = [
+  { id: 'branch-gg', label: 'Hotel Grand Godwin' },
+  { id: 'branch-gd', label: 'Hotel Godwin Deluxe' },
+  { id: 'branch-ig', label: 'Indian Grill' },
+  { id: 'branch-cb', label: 'Cafe Brownie' },
+  { id: 'branch-dm', label: 'Delish Mama' },
+  { id: 'branch-dmg', label: 'Delish Mama & Gelato' },
+  { id: 'branch-vk', label: 'Valken' },
+];
+
+function getTerminalLabelForUser(u: User): string | null {
+  if (u.role !== 'Security Guard' && !String(u.id || '').toLowerCase().startsWith('sec-')) return null;
+  const branches = Array.isArray(u.allowedBranches) && u.allowedBranches.length > 0
+    ? u.allowedBranches
+    : (u.branchId ? [u.branchId] : []);
+  if (branches.includes('branch-vk')) return '🖥️ Terminal 4 · Valken';
+  if (branches.includes('branch-dmg')) return '🖥️ Terminal 3 · Gelato';
+  if (branches.includes('branch-dm')) return '🖥️ Terminal 2 · Delish Mama';
+  if (branches.some(b => ['branch-gg', 'branch-gd', 'branch-ig', 'branch-cb'].includes(b))) {
+    return '🖥️ Terminal 1 · Godwin';
+  }
+  return u.branchName ? `🖥️ ${u.branchName}` : '🖥️ Terminal 1 · Godwin';
 }
 
 const EMPTY_PERMISSIONS: PermissionSet = {
@@ -167,7 +233,9 @@ export default function UsersManagementPage() {
   // Form state
   const [formData, setFormData] = useState({
     id: '', username: '', name: '', email: '', password: '', role: 'Staff', status: 'Active', createdAt: '',
+    branchId: 'branch-gg', branchName: 'Godwin Hotels Campus', allowedBranches: ['branch-gg', 'branch-gd', 'branch-ig', 'branch-cb'] as string[],
   });
+  const [showModalPassword, setShowModalPassword] = useState(false);
   const [formPermissions, setFormPermissions] = useState<PermissionSet>(EMPTY_PERMISSIONS);
   const [formError, setFormError] = useState('');
   const [formSuccess, setFormSuccess] = useState('');
@@ -199,7 +267,64 @@ export default function UsersManagementPage() {
       role: 'Staff',
       status: 'Active',
       createdAt: new Date().toISOString().split('T')[0],
+      branchId: 'branch-gg',
+      branchName: 'Godwin Hotels Campus',
+      allowedBranches: ['branch-gg', 'branch-gd', 'branch-ig', 'branch-cb'],
     });
+    setShowModalPassword(false);
+    setFormPermissions(JSON.parse(JSON.stringify(DEFAULT_USER_PERMISSIONS)));
+    setFormError(''); setFormSuccess('');
+    setShowModal(true);
+  };
+
+  const generateSecurityCredentials = (presetKey?: string) => {
+    const preset = TERMINAL_PRESETS.find(t => t.key === presetKey)
+      || TERMINAL_PRESETS.find(t => t.branchId === formData.branchId)
+      || TERMINAL_PRESETS[3];
+    const randNum = Math.floor(100 + Math.random() * 900);
+    const secId = `sec-${preset.prefix}-${randNum}`;
+    const secEmail = `${secId}@godwinhotels.com`;
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    let pwd = 'Sec@';
+    for (let i = 0; i < 6; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+    setFormData(p => ({
+      ...p,
+      id: editingUser ? p.id : secId,
+      username: editingUser ? p.username : secEmail,
+      name: editingUser ? p.name : `${preset.branchName} Security (${randNum})`,
+      email: secEmail,
+      password: pwd,
+      role: 'Security Guard',
+      branchId: preset.branchId,
+      branchName: preset.branchName,
+      allowedBranches: [...preset.allowedBranches],
+    }));
+    setShowModalPassword(true);
+  };
+
+  const openGenerateSecurity = () => {
+    setEditingUser(null);
+    const preset = TERMINAL_PRESETS[3]; // Default Valken or user can switch terminal
+    const randNum = Math.floor(100 + Math.random() * 900);
+    const secId = `sec-${preset.prefix}-${randNum}`;
+    const secEmail = `${secId}@godwinhotels.com`;
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    let pwd = 'Sec@';
+    for (let i = 0; i < 6; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+    setFormData({
+      id: secId,
+      username: secEmail,
+      name: `${preset.branchName} Security (${randNum})`,
+      email: secEmail,
+      password: pwd,
+      role: 'Security Guard',
+      status: 'Active',
+      createdAt: new Date().toISOString().split('T')[0],
+      branchId: preset.branchId,
+      branchName: preset.branchName,
+      allowedBranches: [...preset.allowedBranches],
+    });
+    setShowModalPassword(true);
     setFormPermissions(JSON.parse(JSON.stringify(DEFAULT_USER_PERMISSIONS)));
     setFormError(''); setFormSuccess('');
     setShowModal(true);
@@ -211,6 +336,7 @@ export default function UsersManagementPage() {
       ? (u.createdAt.includes('T') ? u.createdAt.split('T')[0] : u.createdAt)
       : new Date().toISOString().split('T')[0];
 
+    const fallbackPreset = TERMINAL_PRESETS.find(t => t.branchId === u.branchId) || TERMINAL_PRESETS[0];
     setFormData({
       id: u.id,
       username: u.username,
@@ -220,7 +346,13 @@ export default function UsersManagementPage() {
       role: u.role,
       status: u.status,
       createdAt: creationDate,
+      branchId: u.branchId || fallbackPreset.branchId,
+      branchName: u.branchName || fallbackPreset.branchName,
+      allowedBranches: Array.isArray(u.allowedBranches) && u.allowedBranches.length > 0
+        ? u.allowedBranches
+        : (u.branchId ? [u.branchId] : fallbackPreset.allowedBranches),
     });
+    setShowModalPassword(false);
     
     // Default: Every user must have Punch In/Out (kiosk) permission
     const existingPerms = u.permissions ? JSON.parse(JSON.stringify(u.permissions)) : {};
@@ -462,15 +594,26 @@ export default function UsersManagementPage() {
             </p>
           </div>
           {isMasterAdmin && (
-            <button onClick={openAdd} style={{
-              padding: '0.7rem 1.5rem', borderRadius: 12, border: 'none', cursor: 'pointer',
-              background: 'linear-gradient(135deg, #2563eb, #7c3aed)',
-              color: '#fff', fontWeight: 700, fontSize: '0.9rem',
-              display: 'flex', alignItems: 'center', gap: '0.5rem',
-              boxShadow: '0 4px 14px rgba(37,99,235,0.35)',
-            }}>
-              + Add New User
-            </button>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <button onClick={openGenerateSecurity} style={{
+                padding: '0.7rem 1.25rem', borderRadius: 12, border: 'none', cursor: 'pointer',
+                background: 'linear-gradient(135deg, #d97706, #f59e0b)',
+                color: '#fff', fontWeight: 700, fontSize: '0.9rem',
+                display: 'flex', alignItems: 'center', gap: '0.5rem',
+                boxShadow: '0 4px 14px rgba(217,119,6,0.3)',
+              }}>
+                🛡️ Generate Security Login
+              </button>
+              <button onClick={openAdd} style={{
+                padding: '0.7rem 1.5rem', borderRadius: 12, border: 'none', cursor: 'pointer',
+                background: 'linear-gradient(135deg, #2563eb, #7c3aed)',
+                color: '#fff', fontWeight: 700, fontSize: '0.9rem',
+                display: 'flex', alignItems: 'center', gap: '0.5rem',
+                boxShadow: '0 4px 14px rgba(37,99,235,0.35)',
+              }}>
+                + Add New User
+              </button>
+            </div>
           )}
         </div>
 
@@ -577,9 +720,24 @@ export default function UsersManagementPage() {
                         </div>
                       </td>
                       <td style={{ padding: '1rem' }}>
-                        <span style={{ padding: '3px 10px', borderRadius: 999, fontSize: '0.75rem', fontWeight: 700, background: badge.bg, color: badge.color }}>
-                          {u.role}
-                        </span>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', alignItems: 'flex-start' }}>
+                          <span style={{ padding: '3px 10px', borderRadius: 999, fontSize: '0.75rem', fontWeight: 700, background: badge.bg, color: badge.color }}>
+                            {u.role}
+                          </span>
+                          {getTerminalLabelForUser(u) && (
+                            <span style={{
+                              padding: '2px 8px',
+                              borderRadius: 6,
+                              fontSize: '0.7rem',
+                              fontWeight: 700,
+                              background: isLight ? '#eff6ff' : 'rgba(59,130,246,0.15)',
+                              color: isLight ? '#1d4ed8' : '#93c5fd',
+                              border: `1px solid ${isLight ? '#bfdbfe' : 'rgba(59,130,246,0.3)'}`,
+                            }}>
+                              {getTerminalLabelForUser(u)}
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td style={{ padding: '1rem' }}>
                         <span style={{
@@ -696,7 +854,32 @@ export default function UsersManagementPage() {
                   </div>
                   <div>
                     <label style={{ fontSize: '0.8rem', fontWeight: 600, color: isLight ? '#374151' : '#94a3b8', display: 'block', marginBottom: 5 }}>{editingUser ? 'New Password (leave blank to keep)' : 'Password *'}</label>
-                    <input type="password" value={formData.password} onChange={e => setFormData(p => ({ ...p, password: e.target.value }))} placeholder="••••••••" style={input} />
+                    <div style={{ position: 'relative' }}>
+                      <input
+                        type={showModalPassword ? 'text' : 'password'}
+                        value={formData.password}
+                        onChange={e => setFormData(p => ({ ...p, password: e.target.value }))}
+                        placeholder="••••••••"
+                        style={{ ...input, paddingRight: '2.5rem' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowModalPassword(v => !v)}
+                        style={{
+                          position: 'absolute',
+                          right: '0.6rem',
+                          top: '50%',
+                          transform: 'translateY(-50%)',
+                          background: 'none',
+                          border: 'none',
+                          cursor: 'pointer',
+                          fontSize: '1rem',
+                        }}
+                        title={showModalPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showModalPassword ? '🙈' : '👁️'}
+                      </button>
+                    </div>
                   </div>
                   <div>
                     <label style={{ fontSize: '0.8rem', fontWeight: 600, color: isLight ? '#374151' : '#94a3b8', display: 'block', marginBottom: 5 }}>Date of Creation / Joining</label>
@@ -724,6 +907,124 @@ export default function UsersManagementPage() {
                     </select>
                   </div>
                 </div>
+
+                {/* Security Terminal & Credentials Generator (shown for Security Guard role) */}
+                {formData.role === 'Security Guard' && (
+                  <div style={{
+                    marginBottom: '1.5rem',
+                    padding: '1.1rem',
+                    borderRadius: 14,
+                    background: isLight ? '#fffbeb' : 'rgba(245, 158, 11, 0.08)',
+                    border: `1.5px solid ${isLight ? '#fde68a' : 'rgba(245, 158, 11, 0.3)'}`,
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                      <div>
+                        <h4 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 800, color: isLight ? '#92400e' : '#fcd34d' }}>
+                          🛡️ Security Terminal Access &amp; Credential Generator
+                        </h4>
+                        <p style={{ margin: '0.2rem 0 0', fontSize: '0.75rem', color: isLight ? '#b45309' : '#fde68a' }}>
+                          Select which Kiosk Terminal / Outlet this Security Guard email ID can view and manage.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => generateSecurityCredentials()}
+                        style={{
+                          padding: '0.45rem 0.9rem',
+                          borderRadius: 8,
+                          border: 'none',
+                          background: '#d97706',
+                          color: '#fff',
+                          fontWeight: 700,
+                          fontSize: '0.78rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ⚡ Generate Email &amp; Password
+                      </button>
+                    </div>
+
+                    {/* Quick Terminal Presets */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.5rem', marginBottom: '0.9rem' }}>
+                      {TERMINAL_PRESETS.map(preset => {
+                        const isActive = formData.branchId === preset.branchId;
+                        return (
+                          <button
+                            key={preset.key}
+                            type="button"
+                            onClick={() => {
+                              setFormData(p => ({
+                                ...p,
+                                branchId: preset.branchId,
+                                branchName: preset.branchName,
+                                allowedBranches: [...preset.allowedBranches],
+                              }));
+                            }}
+                            style={{
+                              padding: '0.55rem 0.75rem',
+                              borderRadius: 8,
+                              border: isActive ? '2px solid #d97706' : `1px solid ${isLight ? '#fcd34d' : '#475569'}`,
+                              background: isActive ? '#d97706' : (isLight ? '#fff' : '#0f172a'),
+                              color: isActive ? '#fff' : (isLight ? '#1e293b' : '#e2e8f0'),
+                              fontWeight: 700,
+                              fontSize: '0.76rem',
+                              cursor: 'pointer',
+                              textAlign: 'left',
+                            }}
+                          >
+                            🖥️ {preset.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Fine-grained Unit / Branch Checkboxes */}
+                    <div style={{ fontSize: '0.74rem', fontWeight: 700, color: isLight ? '#78350f' : '#fcd34d', marginBottom: '0.4rem' }}>
+                      Allowed Outlets Visible in Terminal:
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                      {BRANCH_OPTIONS.map(b => {
+                        const checked = formData.allowedBranches.includes(b.id);
+                        return (
+                          <label
+                            key={b.id}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '0.35rem',
+                              padding: '0.3rem 0.6rem',
+                              borderRadius: 6,
+                              background: isLight ? '#fff' : '#0f172a',
+                              border: `1px solid ${checked ? '#10b981' : (isLight ? '#e2e8f0' : '#334155')}`,
+                              fontSize: '0.74rem',
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={e => {
+                                setFormData(p => {
+                                  const next = e.target.checked
+                                    ? Array.from(new Set([...p.allowedBranches, b.id]))
+                                    : p.allowedBranches.filter(x => x !== b.id);
+                                  return {
+                                    ...p,
+                                    allowedBranches: next,
+                                    branchId: next[0] || p.branchId,
+                                  };
+                                });
+                              }}
+                              style={{ accentColor: '#10b981' }}
+                            />
+                            <span>{b.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 {/* Permissions Panel */}
                 {editingUser?.id !== 'admin-001' && formData.role !== 'Master Admin' && (

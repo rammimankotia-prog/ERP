@@ -364,7 +364,7 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { id, username, name, email, password, role, status, permissions, createdAt } = body;
+    const { id, username, name, email, password, role, status, permissions, createdAt, branchId, branchName, allowedBranches } = body;
 
     if (!username || !password || !email || !name) {
       return NextResponse.json({ error: "All required fields must be provided." }, { status: 400 });
@@ -402,6 +402,9 @@ export async function POST(req: Request) {
       password,
       role: role || "Staff",
       status: status || "Active",
+      branchId: branchId || null,
+      branchName: branchName || null,
+      allowedBranches: Array.isArray(allowedBranches) ? allowedBranches : null,
       createdAt: finalCreatedAt,
       permissions: isMaster ? MASTER_ADMIN_PERMISSIONS : (permissions || { kiosk: { access: true } }),
       hasCustomPermissions: !isMaster && Boolean(hasCustom),
@@ -420,7 +423,7 @@ export async function POST(req: Request) {
 export async function PUT(req: Request) {
   try {
     const body = await req.json();
-    const { id, newId, username, name, email, password, role, status, permissions, createdAt } = body;
+    const { id, newId, username, name, email, password, role, status, permissions, createdAt, branchId, branchName, allowedBranches } = body;
 
     if (!id) {
       return NextResponse.json({ error: "User ID is required." }, { status: 400 });
@@ -490,6 +493,9 @@ export async function PUT(req: Request) {
       email: cleanEmail,
       role: isMasterAdmin ? "Master Admin" : (role || users[index].role),
       status: isMasterAdmin ? "Active" : (status || users[index].status),
+      branchId: branchId !== undefined ? (branchId || null) : (users[index].branchId || null),
+      branchName: branchName !== undefined ? (branchName || null) : (users[index].branchName || null),
+      allowedBranches: allowedBranches !== undefined ? (Array.isArray(allowedBranches) ? allowedBranches : null) : (users[index].allowedBranches || null),
       password: password && password.trim() !== "" ? password.trim() : users[index].password,
       permissions: effectivePermissions,
       hasCustomPermissions: isMasterAdmin ? false : (isUpdatingPermissions ? Boolean(hasCustomExtra) : (users[index].hasCustomPermissions || false)),
