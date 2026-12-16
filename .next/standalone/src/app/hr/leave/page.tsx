@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import LeaveManagement from './LeaveManagement'
 
 export const metadata = {
@@ -14,7 +15,9 @@ export default function LeavePage() {
           <p>Apply for leave, manage approvals, and track leave balances.</p>
         </div>
       </div>
-      <LeaveManagement />
+      <Suspense fallback={null}>
+        <LeaveManagement />
+      </Suspense>
     </div>
   )
 }

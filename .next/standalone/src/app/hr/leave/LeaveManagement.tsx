@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useAuth } from '@/components/AuthProvider'
 
 type LeaveType = {
@@ -30,6 +31,8 @@ type LeaveStaff = {
   name: string
   designation: string
   employeeId?: string
+  branchId?: string
+  branchName?: string
 }
 
 const STATUS_COLOR: Record<string, string> = {
@@ -71,6 +74,9 @@ function saveLocalLeavesBackup(leaves: LeaveRequest[]) {
 
 export default function LeaveManagement() {
   const { user } = useAuth()
+  const searchParams = useSearchParams()
+  const urlUnit = searchParams.get('unit') || 'ALL'
+  const [selectedUnit, setSelectedUnit] = useState<string>(urlUnit)
   const [employees, setEmployees] = useState<LeaveStaff[]>([])
   const [requests, setRequests] = useState<LeaveRequest[]>(() => getLocalLeavesBackup())
   const [tab, setTab] = useState<'calendar' | 'requests' | 'apply'>('calendar')
@@ -110,7 +116,9 @@ export default function LeaveManagement() {
             id: e.id,
             name: `${e.firstName || ''} ${e.lastName || ''}`.trim() || e.name || 'Staff',
             designation: e.designation || 'Staff',
-            employeeId: e.employeeId || e.id
+            employeeId: e.employeeId || e.id,
+            branchId: e.branchId || undefined,
+            branchName: e.branch || undefined,
           }))
           setEmployees(mapped)
           if (mapped.length > 0) {
@@ -183,16 +191,73 @@ export default function LeaveManagement() {
     fetchRequests()
   }, [fetchRequests])
 
+  useEffect(() => {
+    setSelectedUnit(urlUnit)
+  }, [urlUnit])
+
+  const unitMatchesStaff = useCallback((emp: { branchId?: string; branchName?: string; employeeId?: string }, unit: string) => {
+    if (!unit || unit === 'ALL') return true
+    const bId = (emp.branchId || '').toLowerCase()
+    const bName = (emp.branchName || '').toLowerCase()
+    const empCode = (emp.employeeId || '').toUpperCase()
+    if (unit === 'godwin') {
+      return (
+        ['branch-gg', 'branch-gd', 'branch-ig', 'branch-cb'].includes(bId) ||
+        bName.includes('godwin') ||
+        bName.includes('indian grill') ||
+        bName.includes('brownie') ||
+        empCode.startsWith('GG-') ||
+        empCode.startsWith('GD-') ||
+        empCode.startsWith('IG-') ||
+        empCode.startsWith('CB-')
+      )
+    }
+    if (unit === 'delish-mama') {
+      return bId === 'branch-dm' || (bName.includes('delish mama') && !bName.includes('gelato')) || empCode.startsWith('DM-')
+    }
+    if (unit === 'delish-gelato') {
+      return bId === 'branch-dmg' || bName.includes('gelato') || empCode.startsWith('DMG-')
+    }
+    if (unit === 'valken') {
+      return bId === 'branch-vk' || bName.includes('valken') || empCode.startsWith('VK-')
+    }
+    return true
+  }, [])
+
+  const unitEmployees = useMemo(() => {
+    return employees.filter(e => unitMatchesStaff(e, selectedUnit))
+  }, [employees, selectedUnit, unitMatchesStaff])
+
+  useEffect(() => {
+    if (unitEmployees.length > 0 && !unitEmployees.some(e => e.id === form.employeeId)) {
+      setForm(prev => ({ ...prev, employeeId: unitEmployees[0].id }))
+    }
+  }, [unitEmployees, form.employeeId])
+
+  const unitRequests = useMemo(() => {
+    if (!selectedUnit || selectedUnit === 'ALL') return requests
+    const allowedEmpIds = new Set<string>()
+    unitEmployees.forEach(e => {
+      if (e.id) allowedEmpIds.add(e.id.toLowerCase())
+      if (e.employeeId) allowedEmpIds.add(e.employeeId.toLowerCase())
+    })
+    return requests.filter(r => {
+      const rId = (r.employeeId || '').toLowerCase()
+      if (allowedEmpIds.has(rId)) return true
+      return unitMatchesStaff({ employeeId: r.employeeId }, selectedUnit)
+    })
+  }, [requests, unitEmployees, selectedUnit, unitMatchesStaff])
+
   // Get leave requests for a given date
   const getLeavesForDate = useCallback((dateStr: string) => {
-    return requests.filter(r => {
+    return unitRequests.filter(r => {
       if (calendarFilter !== 'ALL' && r.status !== calendarFilter) return false
       if (calendarFilter === 'ALL' && (r.status === 'REJECTED' || r.status === 'CANCELLED')) return false
       const from = r.fromDate ? r.fromDate.slice(0, 10) : ''
       const to = r.toDate ? r.toDate.slice(0, 10) : ''
       return dateStr >= from && dateStr <= to
     })
-  }, [requests, calendarFilter])
+  }, [unitRequests, calendarFilter])
 
   // Count employees on leave today
   const todayLeaves = useMemo(() => getLeavesForDate(todayStr), [getLeavesForDate, todayStr])
@@ -344,6 +409,38 @@ export default function LeaveManagement() {
         </div>
       )}
 
+      {/* Unit Filter Pills */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
+        {[
+          { id: 'ALL', label: 'All Units' },
+          { id: 'godwin', label: 'Godwin' },
+          { id: 'delish-mama', label: 'Delish Mama' },
+          { id: 'delish-gelato', label: 'Delish Mama Gelato' },
+          { id: 'valken', label: 'Valken' },
+        ].map((u) => {
+          const active = selectedUnit === u.id
+          return (
+            <button
+              key={u.id}
+              type="button"
+              onClick={() => setSelectedUnit(u.id)}
+              style={{
+                padding: '0.4rem 0.85rem',
+                borderRadius: '999px',
+                border: active ? '1.5px solid var(--primary)' : '1px solid var(--border)',
+                backgroundColor: active ? 'var(--primary)' : 'var(--bg-card, #fff)',
+                color: active ? '#ffffff' : 'var(--text-main)',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              {u.label}
+            </button>
+          )
+        })}
+      </div>
+
       {/* Live Status Hero Header */}
       <div style={{
         display: 'grid',
@@ -385,7 +482,7 @@ export default function LeaveManagement() {
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.6rem' }}>
             <span style={{ fontSize: '2.5rem', fontWeight: 900, color: '#f59e0b', lineHeight: 1 }}>
-              {requests.filter(r => r.status === 'PENDING').length}
+              {unitRequests.filter(r => r.status === 'PENDING').length}
             </span>
             <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-muted)' }}>awaiting approval</span>
           </div>
@@ -401,7 +498,7 @@ export default function LeaveManagement() {
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.6rem' }}>
             <span style={{ fontSize: '2.5rem', fontWeight: 900, color: '#10b981', lineHeight: 1 }}>
-              {requests.filter(r => r.status === 'APPROVED').length}
+              {unitRequests.filter(r => r.status === 'APPROVED').length}
             </span>
             <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-muted)' }}>scheduled leaves</span>
           </div>
@@ -425,7 +522,7 @@ export default function LeaveManagement() {
       >
         {([
           ['calendar', '📅 Leave Calendar'],
-          ['requests', `📋 Leave Requests (${requests.length})`],
+          ['requests', `📋 Leave Requests (${unitRequests.length})`],
           ['apply', '✍️ Apply for Leave']
         ] as const).map(([key, label]) => (
           <button
@@ -1061,9 +1158,9 @@ export default function LeaveManagement() {
                 </tr>
               </thead>
             <tbody>
-              {requests.length === 0 ? (
+              {unitRequests.length === 0 ? (
                 <tr><td colSpan={9} style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>No leave requests found</td></tr>
-              ) : requests.map(req => (
+              ) : unitRequests.map(req => (
                 <tr key={req.id} style={{ borderTop: '1px solid var(--border)' }}>
                   <td style={{ padding: '0.875rem 1rem', fontWeight: 700, color: 'var(--text-main)', fontSize: '0.88rem' }}>
                     {req.employeeName || req.employeeId}
@@ -1144,8 +1241,8 @@ export default function LeaveManagement() {
                 value={form.employeeId}
                 onChange={e => setForm(p => ({ ...p, employeeId: e.target.value }))}
               >
-                {employees.length === 0 && <option value="">No employees found</option>}
-                {employees.map(emp => (
+                {unitEmployees.length === 0 && <option value="">No employees found</option>}
+                {unitEmployees.map(emp => (
                   <option key={emp.id} value={emp.id}>
                     {emp.name} ({emp.designation})
                   </option>

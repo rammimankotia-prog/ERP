@@ -14,6 +14,7 @@ export default function Sidebar() {
   const { isCollapsed, isMobileOpen, closeMobileSidebar } = useSidebar();
   const [terminalsOpen, setTerminalsOpen] = useState(false);
   const [attendanceMenuOpen, setAttendanceMenuOpen] = useState(pathname.startsWith('/hr/attendance'));
+  const [leaveMenuOpen, setLeaveMenuOpen] = useState(pathname.startsWith('/hr/leave'));
 
   // Auto-close mobile sidebar whenever pathname changes
   useEffect(() => {
@@ -331,14 +332,81 @@ export default function Sidebar() {
             />
           )}
           {canSee('hr.leave') && (
-            <NavLink
-              href="/hr/leave"
-              icon="🏖️"
-              label="Leave"
-              active={pathname.startsWith('/hr/leave')}
-              theme={theme}
-              onClick={closeMobileSidebar}
-            />
+            <>
+              <button
+                type="button"
+                onClick={() => setLeaveMenuOpen(o => !o)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.75rem',
+                  padding: '0.75rem 1rem',
+                  borderRadius: '10px',
+                  width: '100%',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontSize: '0.93rem',
+                  fontWeight: pathname.startsWith('/hr/leave') ? 700 : 500,
+                  color: pathname.startsWith('/hr/leave') ? 'var(--primary)' : (theme === 'light' ? '#334155' : '#cbd5e1'),
+                  backgroundColor: pathname.startsWith('/hr/leave') ? 'rgba(37, 99, 235, 0.1)' : 'transparent',
+                  transition: 'all 0.15s ease',
+                  textAlign: 'left',
+                }}
+              >
+                <span style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0 }}>
+                  <span style={{ fontSize: '1.1rem', flexShrink: 0 }}>🏖️</span>
+                  <span>Leave</span>
+                </span>
+                <span style={{ fontSize: '0.72rem', opacity: 0.7 }}>{leaveMenuOpen ? '▾' : '▸'}</span>
+              </button>
+              {leaveMenuOpen && (
+                <div style={{
+                  marginLeft: '1rem',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.15rem',
+                  borderLeft: '2px solid rgba(59, 130, 246, 0.25)',
+                  paddingLeft: '0.75rem',
+                }}>
+                  <SubLink
+                    href="/hr/leave"
+                    label="All Units"
+                    active={false}
+                    theme={theme}
+                    onClick={closeMobileSidebar}
+                  />
+                  <SubLink
+                    href="/hr/leave?unit=godwin"
+                    label="Godwin"
+                    active={false}
+                    theme={theme}
+                    onClick={closeMobileSidebar}
+                  />
+                  <SubLink
+                    href="/hr/leave?unit=delish-mama"
+                    label="Delish Mama"
+                    active={false}
+                    theme={theme}
+                    onClick={closeMobileSidebar}
+                  />
+                  <SubLink
+                    href="/hr/leave?unit=delish-gelato"
+                    label="Delish Mama Gelato"
+                    active={false}
+                    theme={theme}
+                    onClick={closeMobileSidebar}
+                  />
+                  <SubLink
+                    href="/hr/leave?unit=valken"
+                    label="Valken"
+                    active={false}
+                    theme={theme}
+                    onClick={closeMobileSidebar}
+                  />
+                </div>
+              )}
+            </>
           )}
           {canSee('hr.payroll') && (
             <NavLink
