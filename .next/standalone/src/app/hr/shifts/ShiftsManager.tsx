@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useMemo } from 'react'
+import { useSearchParams } from 'next/navigation'
 
 type Shift = {
   id: string
@@ -328,9 +329,16 @@ export default function ShiftsManager() {
     return generateInitialMonthlyRoster(now.getFullYear(), now.getMonth(), DEFAULT_ROSTER_EMPLOYEES)
   })
 
-  // Branch & Department Filters: Grand Godwin, Godwin Deluxe, Cafe Brownie & Housekeeping, Front Office, Security Guard
-  const [branchFilter, setBranchFilter] = useState<string>('ALL')
+  const searchParams = useSearchParams()
+  const urlUnit = searchParams.get('unit') || 'ALL'
+
+  // Branch & Department Filters
+  const [branchFilter, setBranchFilter] = useState<string>(urlUnit)
   const [deptFilter, setDeptFilter] = useState<string>('ALL')
+
+  useEffect(() => {
+    setBranchFilter(urlUnit)
+  }, [urlUnit])
 
   // Employee Name / ID Search Filter
   const [employeeSearchQuery, setEmployeeSearchQuery] = useState<string>('')
@@ -1210,8 +1218,17 @@ export default function ShiftsManager() {
       let branchMatch = true
       if (branchFilter !== 'ALL') {
         const b = emp.branch.toLowerCase()
+        const idUpper = (emp.id || '').toUpperCase()
         const target = branchFilter.toLowerCase()
-        if (target.includes('grand') || target === 'grand godwin') {
+        if (target === 'godwin') {
+          branchMatch = b.includes('godwin') || b.includes('indian grill') || b.includes('brownie') || b.includes('cafe') || idUpper.startsWith('GG-') || idUpper.startsWith('GD-') || idUpper.startsWith('IG-') || idUpper.startsWith('CB-')
+        } else if (target === 'delish-mama' || (target.includes('delish mama') && !target.includes('gelato'))) {
+          branchMatch = (b.includes('delish mama') && !b.includes('gelato')) || idUpper.startsWith('DM-')
+        } else if (target === 'delish-gelato' || target.includes('gelato')) {
+          branchMatch = b.includes('gelato') || idUpper.startsWith('DMG-')
+        } else if (target === 'valken') {
+          branchMatch = b.includes('valken') || idUpper.startsWith('VK-')
+        } else if (target.includes('grand') || target === 'grand godwin') {
           branchMatch = b.includes('grand')
         } else if (target.includes('deluxe') || target === 'godwin deluxe') {
           branchMatch = b.includes('deluxe')
@@ -1952,12 +1969,13 @@ export default function ShiftsManager() {
                   onChange={e => setBranchFilter(e.target.value)}
                 >
                   <option value="ALL">🏨 All Branches</option>
+                  <option value="godwin">🏨 Godwin Campus</option>
                   <option value="Grand Godwin">Hotel Grand Godwin</option>
                   <option value="Godwin Deluxe">Hotel Godwin Deluxe</option>
                   <option value="Cafe Brownie">Cafe Brownie</option>
-                  <option value="Delish Mama">Delish Mama</option>
-                  <option value="Delish Mama and Gelato">Delish Mama and Gelato</option>
-                  <option value="Valken">Valken</option>
+                  <option value="delish-mama">Delish Mama</option>
+                  <option value="delish-gelato">Delish Mama and Gelato</option>
+                  <option value="valken">Valken</option>
                 </select>
               </div>
 
@@ -2270,12 +2288,13 @@ export default function ShiftsManager() {
                     onChange={e => setBranchFilter(e.target.value)}
                   >
                     <option value="ALL">🏨 All Branches</option>
+                    <option value="godwin">🏨 Godwin Campus</option>
                     <option value="Grand Godwin">Hotel Grand Godwin</option>
                     <option value="Godwin Deluxe">Hotel Godwin Deluxe</option>
                     <option value="Cafe Brownie">Cafe Brownie</option>
-                    <option value="Delish Mama">Delish Mama</option>
-                    <option value="Delish Mama and Gelato">Delish Mama and Gelato</option>
-                    <option value="Valken">Valken</option>
+                    <option value="delish-mama">Delish Mama</option>
+                    <option value="delish-gelato">Delish Mama and Gelato</option>
+                    <option value="valken">Valken</option>
                   </select>
                 </div>
 
@@ -3010,12 +3029,13 @@ export default function ShiftsManager() {
                     onChange={e => setBranchFilter(e.target.value)}
                   >
                     <option value="ALL">🏨 All Branches</option>
+                    <option value="godwin">🏨 Godwin Campus</option>
                     <option value="Grand Godwin">Hotel Grand Godwin</option>
                     <option value="Godwin Deluxe">Hotel Godwin Deluxe</option>
                     <option value="Cafe Brownie">Cafe Brownie</option>
-                    <option value="Delish Mama">Delish Mama</option>
-                    <option value="Delish Mama and Gelato">Delish Mama and Gelato</option>
-                    <option value="Valken">Valken</option>
+                    <option value="delish-mama">Delish Mama</option>
+                    <option value="delish-gelato">Delish Mama and Gelato</option>
+                    <option value="valken">Valken</option>
                   </select>
                 </div>
 
