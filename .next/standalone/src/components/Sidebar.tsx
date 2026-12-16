@@ -139,6 +139,7 @@ export default function Sidebar() {
           {/* Quick Punch Terminal (Collapsible) */}
           <button
             type="button"
+            className="nav-link-hover"
             onClick={() => setTerminalsOpen(o => !o)}
             style={{
               display: 'flex',
@@ -245,6 +246,7 @@ export default function Sidebar() {
                   <>
                     <button
                       type="button"
+                      className="nav-link-hover"
                       onClick={() => setAttendanceMenuOpen(o => !o)}
                       style={{
                         display: 'flex',
@@ -327,6 +329,7 @@ export default function Sidebar() {
             <>
               <button
                 type="button"
+                className="nav-link-hover"
                 onClick={() => setShiftsMenuOpen(o => !o)}
                 style={{
                   display: 'flex',
@@ -404,6 +407,7 @@ export default function Sidebar() {
             <>
               <button
                 type="button"
+                className="nav-link-hover"
                 onClick={() => setLeaveMenuOpen(o => !o)}
                 style={{
                   display: 'flex',
@@ -491,6 +495,7 @@ export default function Sidebar() {
             <>
               <button
                 type="button"
+                className="nav-link-hover"
                 onClick={() => setReportsMenuOpen(o => !o)}
                 style={{
                   display: 'flex',
@@ -728,8 +733,8 @@ export default function Sidebar() {
           }
 
           .nav-link-hover:hover {
-            background-color: ${isLight ? 'rgba(37, 99, 235, 0.08)' : 'rgba(255, 255, 255, 0.07)'} !important;
-            color: ${isLight ? '#1d4ed8' : 'white'} !important;
+            background-color: rgba(37, 99, 235, 0.1) !important;
+            color: #2563eb !important;
           }
         `}</style>
       </aside>
