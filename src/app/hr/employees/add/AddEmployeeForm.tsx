@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { EmploymentType, EmployeeStatus } from '@prisma/client'
+import { BRANCH_DEFINITIONS } from '@/lib/unitAccess'
 
 interface Branch {
   id: string
@@ -54,17 +55,23 @@ export default function AddEmployeeForm({
     )
   }
 
-  const selectedBranch = branches.find((b) => b.id === selectedBranchId)
+  const effectiveBranches = React.useMemo(() => {
+    const existingIds = new Set(branches.map((b) => b.id))
+    const missing = BRANCH_DEFINITIONS.filter((d) => !existingIds.has(d.id))
+    return [...branches, ...missing]
+  }, [branches])
 
-  // Filter departments by branch if departments have branchId, and deduplicate by name
-  const availableDepartments = departments
-    .filter((d) => {
-      if (!d.branchId || !selectedBranchId) return true
-      return d.branchId === selectedBranchId
-    })
-    .filter((d, idx, arr) => {
-      return arr.findIndex((item) => item.name.trim().toLowerCase() === d.name.trim().toLowerCase()) === idx
-    })
+  const selectedBranch = effectiveBranches.find((b) => b.id === selectedBranchId)
+
+  // Filter departments by branch if departments have branchId, falling back to all unique departments when a new unit has none yet
+  const branchMatchedDepts = departments.filter((d) => {
+    if (!d.branchId || !selectedBranchId) return true
+    return d.branchId === selectedBranchId
+  })
+  const deptSource = branchMatchedDepts.length > 0 ? branchMatchedDepts : departments
+  const availableDepartments = deptSource.filter((d, idx, arr) => {
+    return arr.findIndex((item) => item.name.trim().toLowerCase() === d.name.trim().toLowerCase()) === idx
+  })
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -834,7 +841,7 @@ export default function AddEmployeeForm({
                 cursor: 'pointer',
               }}
             >
-              {branches.map((b) => (
+              {effectiveBranches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name} ({b.prefix})
                 </option>
