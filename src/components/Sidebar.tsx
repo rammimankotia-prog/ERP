@@ -311,51 +311,55 @@ export default function Sidebar() {
                     )}
                   </>
                 )}
-                {canSee('hr.shifts') && (
-                  <SubLink
-                    href="/hr/shifts"
-                    label="Shift Manager"
-                    active={pathname.startsWith('/hr/shifts')}
-                    theme={theme}
-                    onClick={closeMobileSidebar}
-                  />
-                )}
-                {canSee('hr.leave') && (
-                  <SubLink
-                    href="/hr/leave"
-                    label="Leave"
-                    active={pathname.startsWith('/hr/leave')}
-                    theme={theme}
-                    onClick={closeMobileSidebar}
-                  />
-                )}
-                {canSee('hr.payroll') && (
-                  <SubLink
-                    href="/hr/payroll"
-                    label="Payroll"
-                    active={pathname.startsWith('/hr/payroll')}
-                    theme={theme}
-                    onClick={closeMobileSidebar}
-                  />
-                )}
-                {canSee('hr.reports') && (
-                  <SubLink
-                    href="/hr/reports"
-                    label="Reports"
-                    active={pathname.startsWith('/hr/reports')}
-                    theme={theme}
-                    onClick={closeMobileSidebar}
-                  />
-                )}
               </div>
             </>
           )}
 
           <div style={{
-            margin: '1.25rem 0.5rem',
+            margin: '0.85rem 0.5rem',
             borderTop: isLight ? '1px solid #e2e8f0' : '1px solid #1e293b'
           }} />
 
+          {canSee('hr.shifts') && (
+            <NavLink
+              href="/hr/shifts"
+              icon="🕒"
+              label="Shift Manager"
+              active={pathname.startsWith('/hr/shifts')}
+              theme={theme}
+              onClick={closeMobileSidebar}
+            />
+          )}
+          {canSee('hr.leave') && (
+            <NavLink
+              href="/hr/leave"
+              icon="🏖️"
+              label="Leave"
+              active={pathname.startsWith('/hr/leave')}
+              theme={theme}
+              onClick={closeMobileSidebar}
+            />
+          )}
+          {canSee('hr.payroll') && (
+            <NavLink
+              href="/hr/payroll"
+              icon="💰"
+              label="Payroll"
+              active={pathname.startsWith('/hr/payroll')}
+              theme={theme}
+              onClick={closeMobileSidebar}
+            />
+          )}
+          {canSee('hr.reports') && (
+            <NavLink
+              href="/hr/reports"
+              icon="📊"
+              label="Reports"
+              active={pathname.startsWith('/hr/reports')}
+              theme={theme}
+              onClick={closeMobileSidebar}
+            />
+          )}
           {canSee('userAccess') && (
             <NavLink
               href="/users"
