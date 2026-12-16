@@ -291,6 +291,13 @@ export async function POST(req: NextRequest) {
         )
       }
 
+      if (loginType === 'security' && !isSecurityAccount && !isMasterAdminAccount) {
+        return NextResponse.json(
+          { error: 'Access Denied: Only Security Guard or Admin accounts can log into Security Login.' },
+          { status: 403 }
+        )
+      }
+
       const nameParts = (sysUser.name || 'Security User').split(' ')
 
       // --- CRITICAL: If system user has a linked employeeId (e.g. GG-1001 for Raman Mankotia),
@@ -396,18 +403,19 @@ export async function POST(req: NextRequest) {
 
     const deptName = typeof employee.department === 'object' ? (employee.department?.name || 'General') : (employee.department || employee.departmentId || 'General')
     const roleName = employee.role || (deptName.toLowerCase().includes('security') ? 'Security Guard' : 'Employee')
-    const isGuardOrAdmin =
-      deptName.toLowerCase().includes('security') ||
-      roleName.toLowerCase().includes('admin') ||
-      roleName.toLowerCase().includes('manager') ||
-      (employee.designation && employee.designation.toLowerCase().includes('manager'))
-
     const empBranchId = employee.branchId || (typeof employee.branch === 'object' ? employee.branch?.id : null)
     const empBranchName = typeof employee.branch === 'object' ? employee.branch?.name : (employee.branch || null)
     const isGuardOnly =
       (deptName.toLowerCase().includes('security') || roleName.toLowerCase().includes('security')) &&
       !roleName.toLowerCase().includes('admin') &&
       !roleName.toLowerCase().includes('manager')
+
+    if (loginType === 'security') {
+      return NextResponse.json(
+        { error: 'Access Denied: Staff accounts cannot log into Security Login. Please use Staff Login.' },
+        { status: 403 }
+      )
+    }
 
     if (loginType === 'staff' && isGuardOnly) {
       return NextResponse.json(
@@ -427,7 +435,7 @@ export async function POST(req: NextRequest) {
         department: deptName,
         designation: employee.designation || 'Staff',
         role: roleName,
-        loginRole: isGuardOrAdmin ? 'security' : 'staff',
+        loginRole: 'staff',
         branchId: empBranchId,
         branchName: empBranchName,
         allowedBranches: isGuardOnly && empBranchId ? [empBranchId] : null,

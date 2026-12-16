@@ -357,6 +357,7 @@ export default function KioskPage() {
           body: JSON.stringify({
             identifier: guardLoginUser.trim(),
             password: guardLoginPass.trim(),
+            loginType: 'security',
           }),
         });
         if (resKiosk.ok) {
@@ -411,10 +412,9 @@ export default function KioskPage() {
       if (
         authUser.role !== 'Security Guard' &&
         authUser.role !== 'Master Admin' &&
-        authUser.role !== 'Manager' &&
         authUser.role !== 'ADMIN'
       ) {
-        throw new Error('Access restricted: Only Security Guard, Manager, or Admin accounts can unlock this Kiosk Terminal.');
+        throw new Error('Access restricted: Only Security Guard or Admin accounts can unlock this Kiosk Terminal.');
       }
 
       login(authUser, guardRememberMe);

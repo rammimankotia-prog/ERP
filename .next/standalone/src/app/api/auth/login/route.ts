@@ -232,17 +232,33 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Your account is currently inactive or suspended. Please contact Admin." }, { status: 403 });
     }
 
-    // Allow Master Admin, Manager, and Security Guard roles
-    const isSecurityGuard = user.role === "Security Guard" || user.id === "sec-001" || user.email?.toLowerCase().includes("sec");
-    const isMasterAdmin = user.id === "admin-001" || user.id === "admin-002" || user.id === "admin-003" || user.id === "admin-004" || user.role === "Master Admin" || user.role === "Manager";
-    if (!isMasterAdmin && !isSecurityGuard) {
+    // STRICT SECURITY: Only Admin accounts can log into the Admin Panel.
+    const isSecurityGuard =
+      user.role === "Security Guard" ||
+      String(user.id || "").toLowerCase().startsWith("sec-") ||
+      String(user.email || "").toLowerCase().startsWith("sec");
+    if (isSecurityGuard) {
       return NextResponse.json(
-        { error: "Access Denied: Administrative privileges required. Employees can only access the Punch Terminal at /kiosk." },
+        { error: "Access Denied: Security Guard accounts can only log in via Security Login (/login?mode=security)." },
         { status: 403 }
       );
     }
 
-    const permissions = isSecurityGuard ? { kiosk: { access: true } } : MASTER_ADMIN_PERMISSIONS;
+    const isAdminAccount =
+      user.id === "admin-001" ||
+      user.id === "admin-002" ||
+      user.id === "admin-003" ||
+      user.id === "admin-004" ||
+      user.role === "Master Admin" ||
+      user.role === "Admin";
+    if (!isAdminAccount) {
+      return NextResponse.json(
+        { error: "Access Denied: Only Admin accounts can log into the Admin Panel." },
+        { status: 403 }
+      );
+    }
+
+    const permissions = MASTER_ADMIN_PERMISSIONS;
 
     const safeUser = {
       id: user.id,

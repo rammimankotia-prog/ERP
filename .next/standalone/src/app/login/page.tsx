@@ -228,21 +228,17 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (res.ok && data.success && data.employee) {
-        // Check if they are a security guard
-        const designation = (data.employee.designation || '').toLowerCase();
-        const dept = (data.employee.department || '').toLowerCase();
+        // Strictly allow only Security Guard terminal accounts or Master Admin
+        const empIdLower = String(data.employee.id || '').toLowerCase();
         const role = (data.employee.role || '').toLowerCase();
-        const isGuard =
-          designation.includes('guard') ||
-          designation.includes('security') ||
-          dept.includes('security') ||
-          role.includes('admin') ||
-          role.includes('manager') ||
-          designation.includes('admin') ||
-          designation.includes('manager') ||
-          data.employee.loginRole === 'security';
-        if (!isGuard) {
-          setSecError('Access denied. This login is only for Security Guard or Management staff.');
+        const isAuthorizedSecurity =
+          data.employee.loginRole === 'security' &&
+          (empIdLower.startsWith('sec-') ||
+            empIdLower.startsWith('admin-') ||
+            role === 'security guard' ||
+            role === 'master admin');
+        if (!isAuthorizedSecurity) {
+          setSecError('Access denied. Staff accounts cannot log into Security Login. Please use Staff Login.');
           setSecLoading(false);
           return;
         }
