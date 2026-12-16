@@ -217,13 +217,52 @@ export default function Sidebar() {
                   </>
                 )}
                 {canSee('hr.attendance') && (
-                  <SubLink
-                    href="/hr/attendance"
-                    label="Attendance Sheet"
-                    active={pathname.startsWith('/hr/attendance')}
-                    theme={theme}
-                    onClick={closeMobileSidebar}
-                  />
+                  <>
+                    <SubLink
+                      href="/hr/attendance"
+                      label="Attendance Sheet"
+                      active={pathname.startsWith('/hr/attendance')}
+                      theme={theme}
+                      onClick={closeMobileSidebar}
+                    />
+                    <div style={{
+                      marginLeft: '0.75rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.15rem',
+                      borderLeft: '2px solid rgba(59, 130, 246, 0.25)',
+                      paddingLeft: '0.65rem',
+                    }}>
+                      <SubLink
+                        href="/hr/attendance?unit=godwin"
+                        label="Godwin"
+                        active={false}
+                        theme={theme}
+                        onClick={closeMobileSidebar}
+                      />
+                      <SubLink
+                        href="/hr/attendance?unit=delish-mama"
+                        label="Delish Mama"
+                        active={false}
+                        theme={theme}
+                        onClick={closeMobileSidebar}
+                      />
+                      <SubLink
+                        href="/hr/attendance?unit=delish-gelato"
+                        label="Delish Mama Gelato"
+                        active={false}
+                        theme={theme}
+                        onClick={closeMobileSidebar}
+                      />
+                      <SubLink
+                        href="/hr/attendance?unit=valken"
+                        label="Valken"
+                        active={false}
+                        theme={theme}
+                        onClick={closeMobileSidebar}
+                      />
+                    </div>
+                  </>
                 )}
                 {canSee('hr.shifts') && (
                   <SubLink

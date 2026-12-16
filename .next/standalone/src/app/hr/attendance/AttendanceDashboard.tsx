@@ -5,6 +5,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 type TeamAttendanceLog = {
   employeeId: string
   employeeName: string
+  branchId?: string
+  branchName?: string
   department: string
   designation: string
   punchIn: string | null
@@ -307,17 +309,71 @@ export default function AttendanceDashboard() {
     fetchTeamAttendance(date)
   }, [date, fetchTeamAttendance])
 
-  // Extract distinct departments
+  const [selectedUnit, setSelectedUnit] = useState<string>('ALL')
+
+  useEffect(() => {
+    const syncUnitFromUrl = () => {
+      if (typeof window !== 'undefined') {
+        const u = new URLSearchParams(window.location.search).get('unit')
+        setSelectedUnit(u || 'ALL')
+      }
+    }
+    syncUnitFromUrl()
+    window.addEventListener('popstate', syncUnitFromUrl)
+    return () => window.removeEventListener('popstate', syncUnitFromUrl)
+  }, [])
+
+  const unitMatches = useCallback((log: TeamAttendanceLog, unit: string) => {
+    if (!unit || unit === 'ALL') return true
+    const bId = (log.branchId || '').toLowerCase()
+    const bName = (log.branchName || '').toLowerCase()
+    const empId = (log.employeeId || '').toUpperCase()
+    if (unit === 'godwin') {
+      return (
+        ['branch-gg', 'branch-gd', 'branch-ig', 'branch-cb'].includes(bId) ||
+        bName.includes('godwin') ||
+        bName.includes('indian grill') ||
+        bName.includes('brownie') ||
+        empId.startsWith('GG-') ||
+        empId.startsWith('GD-') ||
+        empId.startsWith('IG-') ||
+        empId.startsWith('CB-')
+      )
+    }
+    if (unit === 'delish-mama') {
+      return bId === 'branch-dm' || (bName.includes('delish mama') && !bName.includes('gelato')) || empId.startsWith('DM-')
+    }
+    if (unit === 'delish-gelato') {
+      return bId === 'branch-dmg' || bName.includes('gelato') || empId.startsWith('DMG-')
+    }
+    if (unit === 'valken') {
+      return bId === 'branch-vk' || bName.includes('valken') || empId.startsWith('VK-')
+    }
+    return true
+  }, [])
+
+  const unitLogs = useMemo(() => {
+    return logs.filter(l => unitMatches(l, selectedUnit))
+  }, [logs, selectedUnit, unitMatches])
+
+  const unitPrintTitle = useMemo(() => {
+    if (selectedUnit === 'delish-mama') return 'DELISH MAMA'
+    if (selectedUnit === 'delish-gelato') return 'DELISH MAMA AND GELATO'
+    if (selectedUnit === 'valken') return 'VALKEN'
+    if (selectedUnit === 'godwin') return 'GODWIN HOTELS CAMPUS'
+    return 'GRAND GODWIN HOTEL'
+  }, [selectedUnit])
+
   const departments = useMemo(() => {
     const depts = new Set<string>()
-    logs.forEach(l => {
+    unitLogs.forEach(l => {
       if (l.department) depts.add(l.department)
     })
     return Array.from(depts).sort()
-  }, [logs])
+  }, [unitLogs])
 
   const filteredLogs = useMemo(() => {
-    const filtered = logs.filter(log => {
+    const filtered = unitLogs.filter(log => {
       const hasPunchIn = !!log.punchIn && log.punchIn !== '—' && log.punchIn !== '-'
       const effectiveStatus = !hasPunchIn 
         ? (log.status === 'ON_LEAVE' ? 'ON_LEAVE' : 'ABSENT')
@@ -380,7 +436,7 @@ export default function AttendanceDashboard() {
 
       return (a.employeeId || '').localeCompare(b.employeeId || '')
     })
-  }, [logs, searchQuery, departmentFilter, statusFilter])
+  }, [unitLogs, searchQuery, departmentFilter, statusFilter])
 
   const handlePrint = () => {
     window.print()
@@ -474,12 +530,12 @@ export default function AttendanceDashboard() {
   // Only employees with an actual punchIn can be PRESENT, LATE, or HALF_DAY.
   const hasValidPunchIn = (l: TeamAttendanceLog) => !!l.punchIn && l.punchIn !== '—' && l.punchIn !== '-'
 
-  const totalEmployees = logs.length
-  const onLeaveCount = logs.filter(l => l.status === 'ON_LEAVE').length
-  const absentCount = logs.filter(l => (!hasValidPunchIn(l) && l.status !== 'ON_LEAVE') || l.status === 'ABSENT').length
-  const presentCount = logs.filter(l => hasValidPunchIn(l) && l.status !== 'ABSENT').length
-  const lateCount = logs.filter(l => hasValidPunchIn(l) && (l.status === 'LATE' || l.isLate)).length
-  const halfDayCount = logs.filter(l => hasValidPunchIn(l) && l.status === 'HALF_DAY').length
+  const totalEmployees = unitLogs.length
+  const onLeaveCount = unitLogs.filter(l => l.status === 'ON_LEAVE').length
+  const absentCount = unitLogs.filter(l => (!hasValidPunchIn(l) && l.status !== 'ON_LEAVE') || l.status === 'ABSENT').length
+  const presentCount = unitLogs.filter(l => hasValidPunchIn(l) && l.status !== 'ABSENT').length
+  const lateCount = unitLogs.filter(l => hasValidPunchIn(l) && (l.status === 'LATE' || l.isLate)).length
+  const halfDayCount = unitLogs.filter(l => hasValidPunchIn(l) && l.status === 'HALF_DAY').length
 
   const cardStyle = {
     backgroundColor: 'var(--bg-card, #fff)',
@@ -498,7 +554,7 @@ export default function AttendanceDashboard() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #0f172a', paddingBottom: '10px', marginBottom: '10px' }}>
           <div>
             <h1 style={{ margin: 0, fontSize: '18pt', fontWeight: 900, color: '#0f172a', letterSpacing: '0.5px' }}>
-              GRAND GODWIN HOTEL
+              {unitPrintTitle}
             </h1>
             <div style={{ fontSize: '10.5pt', fontWeight: 700, color: '#334155', marginTop: '2px' }}>
               DAILY ATTENDANCE REGISTER & MUSTER ROLL
@@ -547,6 +603,39 @@ export default function AttendanceDashboard() {
 
       {/* Header Controls (Screen Only) */}
       <div className="no-print" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
+          {[
+            { id: 'ALL', label: 'All Units' },
+            { id: 'godwin', label: 'Godwin' },
+            { id: 'delish-mama', label: 'Delish Mama' },
+            { id: 'delish-gelato', label: 'Delish Mama Gelato' },
+            { id: 'valken', label: 'Valken' },
+          ].map((u) => {
+            const active = selectedUnit === u.id
+            return (
+              <button
+                key={u.id}
+                type="button"
+                onClick={() => {
+                  setSelectedUnit(u.id)
+                  setDepartmentFilter('ALL')
+                }}
+                style={{
+                  padding: '0.4rem 0.85rem',
+                  borderRadius: '999px',
+                  border: active ? '1.5px solid var(--primary)' : '1px solid var(--border)',
+                  backgroundColor: active ? 'var(--primary)' : 'var(--bg-card, #fff)',
+                  color: active ? '#ffffff' : 'var(--text-main)',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                {u.label}
+              </button>
+            )
+          })}
+        </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', justifyContent: 'space-between', alignItems: 'center' }}>
           
           {/* Left filters: Date, Department, Status */}

@@ -6,6 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { parseTimeToISTMinutes } from '@/app/api/hr/reports/route'
 import { getMergedAttendance, findActiveAttendanceForEmployee } from '@/lib/attendanceStorage'
 import { getAllEmployees } from '@/lib/employeeData'
+import { resolveEmployeeBranch } from '@/lib/unitAccess'
 import { getEmployeeRosterShift } from '@/lib/shiftStorage'
 
 const prisma = new PrismaClient()
@@ -230,9 +231,13 @@ export async function GET(req: NextRequest) {
         }
       }
 
+      const { branchId, branchName } = resolveEmployeeBranch(emp)
+
       return {
         employeeId: emp.employeeId || emp.id,
         employeeName: `${emp.firstName || ''} ${emp.lastName || ''}`.trim(),
+        branchId,
+        branchName,
         department: emp.department?.name || emp.departmentId || 'Unassigned',
         designation: emp.designation || 'Staff',
         status,
