@@ -199,13 +199,22 @@ export default function Sidebar() {
                 paddingLeft: '0.75rem'
               }}>
                 {canSee('hr.employees') && (
-                  <SubLink
-                    href="/hr/employees"
-                    label="Employees"
-                    active={pathname === '/hr/employees' || pathname.startsWith('/hr/employees')}
-                    theme={theme}
-                    onClick={closeMobileSidebar}
-                  />
+                  <>
+                    <SubLink
+                      href="/hr/employees"
+                      label="Employees"
+                      active={pathname === '/hr/employees' || (pathname.startsWith('/hr/employees/') && !pathname.startsWith('/hr/employees/add'))}
+                      theme={theme}
+                      onClick={closeMobileSidebar}
+                    />
+                    <SubLink
+                      href="/hr/employees/add"
+                      label="+ Add New Employee"
+                      active={pathname.startsWith('/hr/employees/add')}
+                      theme={theme}
+                      onClick={closeMobileSidebar}
+                    />
+                  </>
                 )}
                 {canSee('hr.attendance') && (
                   <SubLink
