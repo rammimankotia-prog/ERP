@@ -138,6 +138,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
     const identifier = (body.identifier || body.email || body.employeeId || body.username || '').trim().toLowerCase()
     const password = (body.password || '').trim()
+    const loginType = (body.loginType || '').trim().toLowerCase()
 
     if (!identifier) {
       return NextResponse.json({ error: 'Employee ID or Email is required' }, { status: 400 })
@@ -283,6 +284,13 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Invalid password. Please verify your credentials.' }, { status: 401 })
       }
 
+      if (loginType === 'staff' && isSecurityAccount && !isMasterAdminAccount) {
+        return NextResponse.json(
+          { error: 'Security Guard ID cannot be used in Staff Login. Please switch to Security Login.' },
+          { status: 403 }
+        )
+      }
+
       const nameParts = (sysUser.name || 'Security User').split(' ')
 
       // --- CRITICAL: If system user has a linked employeeId (e.g. GG-1001 for Raman Mankotia),
@@ -400,6 +408,13 @@ export async function POST(req: NextRequest) {
       (deptName.toLowerCase().includes('security') || roleName.toLowerCase().includes('security')) &&
       !roleName.toLowerCase().includes('admin') &&
       !roleName.toLowerCase().includes('manager')
+
+    if (loginType === 'staff' && isGuardOnly) {
+      return NextResponse.json(
+        { error: 'Security Guard ID cannot be used in Staff Login. Please switch to Security Login.' },
+        { status: 403 }
+      )
+    }
 
     return NextResponse.json({
       success: true,

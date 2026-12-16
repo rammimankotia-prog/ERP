@@ -158,10 +158,28 @@ export default function LoginPage() {
       const res = await fetch('/api/kiosk/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: staffId.trim(), password: staffPassword.trim() }),
+        body: JSON.stringify({ identifier: staffId.trim(), password: staffPassword.trim(), loginType: 'staff' }),
       });
       const data = await res.json();
       if (res.ok && data.success && data.employee) {
+        const empIdLower = String(data.employee.id || '').toLowerCase();
+        const empCodeLower = String(data.employee.employeeId || '').toLowerCase();
+        const empRoleLower = String(data.employee.role || '').toLowerCase();
+        const empDesigLower = String(data.employee.designation || '').toLowerCase();
+        const empDeptLower = String(data.employee.department || '').toLowerCase();
+        const isSecurityGuardAccount =
+          empIdLower.startsWith('sec-') ||
+          empCodeLower.startsWith('sec-') ||
+          empRoleLower === 'security guard' ||
+          (empDesigLower.includes('security') && !empRoleLower.includes('admin') && !empRoleLower.includes('manager')) ||
+          (empDeptLower.includes('security') && !empRoleLower.includes('admin') && !empRoleLower.includes('manager'));
+
+        if (isSecurityGuardAccount) {
+          setStaffError('Security Guard ID cannot be used in Staff Login. Please switch to Security Login.');
+          setStaffLoading(false);
+          return;
+        }
+
         // Save employee session with 30-day duration if ticked
         const expiresAt = rememberMe
           ? Date.now() + 30 * 24 * 60 * 60 * 1000 // 30 days
@@ -206,7 +224,7 @@ export default function LoginPage() {
       const res = await fetch('/api/kiosk/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: secId.trim(), password: secPassword.trim() }),
+        body: JSON.stringify({ identifier: secId.trim(), password: secPassword.trim(), loginType: 'security' }),
       });
       const data = await res.json();
       if (res.ok && data.success && data.employee) {

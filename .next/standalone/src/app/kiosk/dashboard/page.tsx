@@ -97,6 +97,24 @@ export default function KioskDashboard() {
     }
     try {
       const emp = JSON.parse(saved)
+      const empIdLower = String(emp.id || '').toLowerCase()
+      const empCodeLower = String(emp.employeeId || '').toLowerCase()
+      const empRoleLower = String(emp.role || '').toLowerCase()
+      const empDesigLower = String(emp.designation || '').toLowerCase()
+      const empDeptLower = String(emp.department || '').toLowerCase()
+      const isSecurityGuardSession =
+        empIdLower.startsWith('sec-') ||
+        empCodeLower.startsWith('sec-') ||
+        empRoleLower === 'security guard' ||
+        (empDesigLower.includes('security') && !empRoleLower.includes('admin') && !empRoleLower.includes('manager')) ||
+        (empDeptLower.includes('security') && !empRoleLower.includes('admin') && !empRoleLower.includes('manager'))
+      if (isSecurityGuardSession) {
+        localStorage.removeItem('kiosk_employee')
+        sessionStorage.removeItem('kiosk_employee')
+        document.cookie = 'kiosk_employee=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax'
+        router.replace('/login?mode=security')
+        return
+      }
       if (emp.expiresAt && emp.expiresAt < Date.now()) {
         localStorage.removeItem('kiosk_employee')
         localStorage.removeItem('GODWIN_REMEMBER_30DAYS')
