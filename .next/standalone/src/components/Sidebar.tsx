@@ -141,6 +141,44 @@ export default function Sidebar() {
             theme={theme}
             onClick={closeMobileSidebar}
           />
+          <div style={{
+            marginLeft: '1rem',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.2rem',
+            borderLeft: '2px solid rgba(16, 185, 129, 0.35)',
+            paddingLeft: '0.75rem',
+            marginBottom: '0.25rem'
+          }}>
+            <SubLink
+              href="/kiosk?terminal=1"
+              label="Terminal 1 · Godwin"
+              active={false}
+              theme={theme}
+              onClick={closeMobileSidebar}
+            />
+            <SubLink
+              href="/kiosk?terminal=2"
+              label="Terminal 2 · Delish Mama"
+              active={false}
+              theme={theme}
+              onClick={closeMobileSidebar}
+            />
+            <SubLink
+              href="/kiosk?terminal=3"
+              label="Terminal 3 · Delish Gelato"
+              active={false}
+              theme={theme}
+              onClick={closeMobileSidebar}
+            />
+            <SubLink
+              href="/kiosk?terminal=4"
+              label="Terminal 4 · Valken"
+              active={false}
+              theme={theme}
+              onClick={closeMobileSidebar}
+            />
+          </div>
 
           {showHR && (
             <>

@@ -128,11 +128,30 @@ export default function KioskPage() {
     return () => clearInterval(timer);
   }, []);
 
+  const [urlTerminal, setUrlTerminal] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const t = new URLSearchParams(window.location.search).get('terminal');
+      setUrlTerminal(t);
+      if (t === '1') setGuardLoginUser((prev) => prev || 'sec@godwinhotels.com');
+      if (t === '2') setGuardLoginUser((prev) => prev || 'sec-dm@godwinhotels.com');
+      if (t === '3') setGuardLoginUser((prev) => prev || 'sec-dmg@godwinhotels.com');
+      if (t === '4') setGuardLoginUser((prev) => prev || 'sec-vk@godwinhotels.com');
+    }
+  }, []);
+
   const guardAllowedBranches: string[] | null = useMemo(() => {
     const isAdminUser =
       user &&
       (user.role === 'Master Admin' || user.role === 'ADMIN' || user.role === 'Manager');
-    if (isAdminUser) return null;
+    if (isAdminUser) {
+      if (urlTerminal === '1') return ['branch-gg', 'branch-gd', 'branch-ig', 'branch-cb'];
+      if (urlTerminal === '2') return ['branch-dm'];
+      if (urlTerminal === '3') return ['branch-dmg'];
+      if (urlTerminal === '4') return ['branch-vk'];
+      return null;
+    }
 
     const fromGuard = kioskGuard?.allowedBranches;
     if (Array.isArray(fromGuard) && fromGuard.length > 0) return fromGuard;
@@ -143,7 +162,7 @@ export default function KioskPage() {
     if (kioskGuard?.branchId) return [kioskGuard.branchId];
     if (user?.branchId) return [user.branchId];
     return null;
-  }, [kioskGuard, user]);
+  }, [kioskGuard, user, urlTerminal]);
 
   const terminalInfo = useMemo(() => {
     const allowed = (guardAllowedBranches || []).map(b => b.toLowerCase());
