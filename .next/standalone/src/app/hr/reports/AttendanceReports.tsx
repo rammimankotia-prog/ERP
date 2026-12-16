@@ -1,7 +1,9 @@
 'use client'
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import { useSearchParams } from 'next/navigation'
 import type { ReportRecord } from '@/app/api/hr/reports/route'
+import { BRANCH_DEFINITIONS } from '@/lib/unitAccess'
 
 type ReportMode = 'WEEKLY' | 'MONTHLY' | 'CUSTOM'
 type ExceptionFilter = 'ALL' | 'LATE' | 'EARLY_OUT' | 'UNPAID_LEAVE' | 'PAID_LEAVE' | 'ABSENT' | 'OVERTIME'
@@ -131,11 +133,19 @@ export default function AttendanceReports() {
   const [customTo, setCustomTo] = useState(() => formatLocalDate(now))
   const [weekOffset, setWeekOffset] = useState(0) // 0 = current week, -1 = last week
 
+  const searchParams = useSearchParams()
+  const urlUnit = searchParams.get('unit') || 'ALL'
+
   // Filters
   const [employeeFilter, setEmployeeFilter] = useState('ALL')
-  const [branchFilter, setBranchFilter] = useState('ALL')
+  const [branchFilter, setBranchFilter] = useState(urlUnit)
   const [deptFilter, setDeptFilter] = useState('ALL')
   const [searchQuery, setSearchQuery] = useState('')
+
+  useEffect(() => {
+    setBranchFilter(urlUnit)
+    setEmployeeFilter('ALL')
+  }, [urlUnit])
 
   // Live filter sources
   const [liveEmployees, setLiveEmployees] = useState<{ id: string; employeeId: string; name: string; designation: string }[]>([])
@@ -156,7 +166,11 @@ export default function AttendanceReports() {
             })))
           }
           if (Array.isArray(d.branches)) {
-            setLiveBranches(d.branches)
+            const existingIds = new Set(d.branches.map((b: any) => b.id))
+            const missing = BRANCH_DEFINITIONS.filter(b => !existingIds.has(b.id))
+            setLiveBranches([...d.branches, ...missing])
+          } else {
+            setLiveBranches(BRANCH_DEFINITIONS)
           }
           if (Array.isArray(d.departments)) {
             const seen = new Set<string>()
@@ -492,8 +506,41 @@ export default function AttendanceReports() {
             </h2>
           </div>
           <p style={{ margin: '0.35rem 0 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Track employee-wise attendance, late arrivals, early exits, paid vs unpaid leaves across Hotel Grand Godwin & Hotel Godwin Deluxe.
+            Track employee-wise attendance, late arrivals, early exits, paid vs unpaid leaves across all units.
           </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginTop: '0.75rem' }}>
+            {[
+              { id: 'ALL', label: 'All Units' },
+              { id: 'godwin', label: 'Godwin' },
+              { id: 'delish-mama', label: 'Delish Mama' },
+              { id: 'delish-gelato', label: 'Delish Mama Gelato' },
+              { id: 'valken', label: 'Valken' },
+            ].map((u) => {
+              const active = branchFilter === u.id
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  onClick={() => {
+                    setBranchFilter(u.id)
+                    setEmployeeFilter('ALL')
+                  }}
+                  style={{
+                    padding: '0.35rem 0.8rem',
+                    borderRadius: '999px',
+                    border: active ? '1.5px solid var(--primary)' : '1px solid var(--border)',
+                    backgroundColor: active ? 'var(--primary)' : 'var(--bg-main)',
+                    color: active ? '#ffffff' : 'var(--text-main)',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {u.label}
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         {/* Mode Selector Tabs */}

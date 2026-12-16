@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import AttendanceReports from './AttendanceReports'
 
 export const metadata = {
@@ -8,7 +9,9 @@ export const metadata = {
 export default function ReportsPage() {
   return (
     <div className="page-container" style={{ minHeight: '100%' }}>
-      <AttendanceReports />
+      <Suspense fallback={null}>
+        <AttendanceReports />
+      </Suspense>
     </div>
   )
 }

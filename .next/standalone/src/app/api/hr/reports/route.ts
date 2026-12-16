@@ -4,6 +4,7 @@ import path from 'path'
 import { getMergedAttendance } from '@/lib/attendanceStorage'
 import { getAllEmployees } from '@/lib/employeeData'
 import { getEmployeeRosterShift } from '@/lib/shiftStorage'
+import { resolveEmployeeBranch, isEmployeeInAllowedBranches } from '@/lib/unitAccess'
 
 export const dynamic = 'force-dynamic'
 
@@ -138,7 +139,26 @@ export async function GET(req: NextRequest) {
     employees = employees.filter(e => e.id === employeeIdFilter || e.employeeId === employeeIdFilter)
   }
   if (branchFilter && branchFilter !== 'ALL') {
-    employees = employees.filter(e => e.branchId === branchFilter || e.branch?.id === branchFilter || e.branch?.name === branchFilter)
+    if (branchFilter === 'godwin') {
+      employees = employees.filter(e => isEmployeeInAllowedBranches(e, ['branch-gg', 'branch-gd', 'branch-ig', 'branch-cb']))
+    } else if (branchFilter === 'delish-mama') {
+      employees = employees.filter(e => isEmployeeInAllowedBranches(e, ['branch-dm']))
+    } else if (branchFilter === 'delish-gelato') {
+      employees = employees.filter(e => isEmployeeInAllowedBranches(e, ['branch-dmg']))
+    } else if (branchFilter === 'valken') {
+      employees = employees.filter(e => isEmployeeInAllowedBranches(e, ['branch-vk']))
+    } else {
+      employees = employees.filter(e => {
+        const resolved = resolveEmployeeBranch(e)
+        return (
+          e.branchId === branchFilter ||
+          e.branch?.id === branchFilter ||
+          e.branch?.name === branchFilter ||
+          resolved.branchId === branchFilter ||
+          resolved.branchName === branchFilter
+        )
+      })
+    }
   }
   if (deptFilter && deptFilter !== 'ALL') {
     employees = employees.filter(e => e.departmentId === deptFilter || e.department?.id === deptFilter || e.department?.name === deptFilter)
@@ -210,7 +230,7 @@ export async function GET(req: NextRequest) {
           empCode: emp.employeeId || emp.id,
           employeeName: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.name || 'Staff',
           designation: emp.designation || 'Staff',
-          branchName: emp.branch?.name || emp.branch || 'Hotel Grand Godwin',
+          branchName: resolveEmployeeBranch(emp).branchName,
           departmentName: emp.department?.name || emp.department || 'Operations',
           scheduledIn: shiftIn,
           scheduledOut: shiftOut,
@@ -290,7 +310,7 @@ export async function GET(req: NextRequest) {
           empCode: emp.employeeId || emp.id,
           employeeName: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.name || 'Staff',
           designation: emp.designation || 'Staff',
-          branchName: emp.branch?.name || emp.branch || 'Hotel Grand Godwin',
+          branchName: resolveEmployeeBranch(emp).branchName,
           departmentName: emp.department?.name || emp.department || 'Operations',
           scheduledIn: shiftIn,
           scheduledOut: shiftOut,
@@ -315,7 +335,7 @@ export async function GET(req: NextRequest) {
           empCode: emp.employeeId || emp.id,
           employeeName: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.name || 'Staff',
           designation: emp.designation || 'Staff',
-          branchName: emp.branch?.name || emp.branch || 'Hotel Grand Godwin',
+          branchName: resolveEmployeeBranch(emp).branchName,
           departmentName: emp.department?.name || emp.department || 'Operations',
           scheduledIn: shiftIn,
           scheduledOut: shiftOut,
@@ -340,7 +360,7 @@ export async function GET(req: NextRequest) {
           empCode: emp.employeeId || emp.id,
           employeeName: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.name || 'Staff',
           designation: emp.designation || 'Staff',
-          branchName: emp.branch?.name || emp.branch || 'Hotel Grand Godwin',
+          branchName: resolveEmployeeBranch(emp).branchName,
           departmentName: emp.department?.name || emp.department || 'Operations',
           scheduledIn: shiftIn,
           scheduledOut: shiftOut,
@@ -366,7 +386,7 @@ export async function GET(req: NextRequest) {
           empCode: emp.employeeId || emp.id,
           employeeName: `${emp.firstName || ''} ${emp.lastName || ''}`.trim() || emp.name || 'Staff',
           designation: emp.designation || 'Staff',
-          branchName: emp.branch?.name || emp.branch || 'Hotel Grand Godwin',
+          branchName: resolveEmployeeBranch(emp).branchName,
           departmentName: emp.department?.name || emp.department || 'Operations',
           scheduledIn: shiftIn,
           scheduledOut: shiftOut,
