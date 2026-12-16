@@ -254,6 +254,36 @@ function normalizeShiftsList(list: Shift[]): Shift[] {
   })
 }
 
+function normalizeShiftUnitClient(branchOrUnit?: string | null): 'godwin' | 'delish-mama' | 'delish-gelato' | 'valken' {
+  const val = String(branchOrUnit || '').trim().toLowerCase()
+  if (val.includes('gelato') || val === 'branch-dmg' || val === 'dmg' || val === 'delish-gelato') {
+    return 'delish-gelato'
+  }
+  if (val.includes('delish') || val === 'branch-dm' || val === 'dm' || val === 'delish-mama') {
+    return 'delish-mama'
+  }
+  if (val.includes('valken') || val === 'branch-vk' || val === 'vk' || val === 'valken') {
+    return 'valken'
+  }
+  return 'godwin'
+}
+
+function unitFilterToDefaultBranchId(unitFilter: string): string {
+  const key = normalizeShiftUnitClient(unitFilter)
+  if (key === 'delish-mama') return 'branch-dm'
+  if (key === 'delish-gelato') return 'branch-dmg'
+  if (key === 'valken') return 'branch-vk'
+  return 'mock-1'
+}
+
+function getUnitDisplayLabel(branchId?: string): string {
+  const key = normalizeShiftUnitClient(branchId)
+  if (key === 'delish-mama') return 'Delish Mama'
+  if (key === 'delish-gelato') return 'Delish Mama Gelato'
+  if (key === 'valken') return 'Valken'
+  return 'Godwin'
+}
+
 export default function ShiftsManager() {
   const [employeesList, setEmployeesList] = useState<EmployeeItem[]>(DEFAULT_ROSTER_EMPLOYEES)
   const [shifts, setShifts] = useState<Shift[]>(() => {
@@ -634,7 +664,7 @@ export default function ShiftsManager() {
       eveningStart: '18:00',
       eveningEnd: '22:00',
       graceMinutes: 15,
-      branchId: 'mock-1',
+      branchId: branchFilter !== 'ALL' ? unitFilterToDefaultBranchId(branchFilter) : 'mock-1',
     })
     setEditingShiftId(null)
     setShowForm(false)
@@ -651,7 +681,7 @@ export default function ShiftsManager() {
       eveningStart: '18:00',
       eveningEnd: '22:00',
       graceMinutes: 15,
-      branchId: 'mock-1',
+      branchId: branchFilter !== 'ALL' ? unitFilterToDefaultBranchId(branchFilter) : 'mock-1',
     })
     setEditingShiftId(null)
     setShowForm(true)
@@ -698,19 +728,24 @@ export default function ShiftsManager() {
     if (confirm(`Are you sure you want to delete "${name}"?`)) {
       let updatedList = shifts.filter(s => s.id !== id)
       try {
-        const res = await fetch(`/api/hr/shifts?id=${encodeURIComponent(id)}`, {
+        const res = await fetch(`/api/hr/shifts?id=${encodeURIComponent(id)}&unit=${encodeURIComponent(branchFilter)}`, {
           method: 'DELETE',
         })
         const data = await res.json()
-        if (data.shifts && Array.isArray(data.shifts)) {
-          updatedList = data.shifts
+        if (!res.ok) {
+          setMessage(`⚠️ ${data.error || 'Could not delete shift.'}`)
+          return
+        }
+        const nextShifts = data.allShifts || data.shifts
+        if (nextShifts && Array.isArray(nextShifts)) {
+          updatedList = nextShifts
         }
       } catch {}
       setShifts(updatedList)
       try {
         localStorage.setItem('GODWIN_SHIFTS_BACKUP_V1', JSON.stringify(updatedList))
       } catch {}
-      setMessage(`🗑️ Shift "${name}" removed.`)
+      setMessage(`🗑️ Shift "${name}" removed for ${branchFilter === 'ALL' ? 'selected unit' : getUnitDisplayLabel(branchFilter)}.`)
     }
   }
 
@@ -736,17 +771,23 @@ export default function ShiftsManager() {
         const res = await fetch('/api/hr/shifts', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: editingShiftId, ...payload }),
+          body: JSON.stringify({ id: editingShiftId, unit: branchFilter, ...payload }),
         })
         const data = await res.json()
-        const updatedList = data.shifts && Array.isArray(data.shifts) && data.shifts.length > 0
-          ? data.shifts
+        if (!res.ok) {
+          setMessage(`⚠️ ${data.error || 'Failed to update shift'}`)
+          setLoading(false)
+          return
+        }
+        const nextShifts = data.allShifts || data.shifts
+        const updatedList = nextShifts && Array.isArray(nextShifts) && nextShifts.length > 0
+          ? nextShifts
           : shifts.map(s => s.id === editingShiftId ? { ...s, ...payload } : s)
         setShifts(updatedList)
         try {
           localStorage.setItem('GODWIN_SHIFTS_BACKUP_V1', JSON.stringify(updatedList))
         } catch {}
-        setMessage('✅ Shift updated successfully!')
+        setMessage('✅ Shift updated successfully for this unit!')
         resetForm()
       } else {
         const res = await fetch('/api/hr/shifts', {
@@ -759,8 +800,9 @@ export default function ShiftsManager() {
           id: 'shift-' + Date.now(),
           ...payload,
         }
-        const updatedList = data.shifts && Array.isArray(data.shifts) && data.shifts.length > 0
-          ? data.shifts
+        const nextShifts = data.allShifts || data.shifts
+        const updatedList = nextShifts && Array.isArray(nextShifts) && nextShifts.length > 0
+          ? nextShifts
           : [...shifts, newShift]
         setShifts(updatedList)
         try {
@@ -1210,6 +1252,12 @@ export default function ShiftsManager() {
     })
   }
 
+
+  const visibleShifts = useMemo(() => {
+    if (branchFilter === 'ALL') return shifts
+    const targetUnit = normalizeShiftUnitClient(branchFilter)
+    return shifts.filter(s => normalizeShiftUnitClient(s.branchId) === targetUnit)
+  }, [shifts, branchFilter])
 
   // Filter employees by Branch (Grand Godwin, Godwin Deluxe, Cafe Brownie) and Department (Housekeeping, Front Office, Security Guard)
   const filteredEmployees = useMemo(() => {
@@ -1736,7 +1784,7 @@ export default function ShiftsManager() {
             }
           `}</style>
           <div className="shifts-top-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem' }}>
-            {shifts.map(shift => {
+            {visibleShifts.map(shift => {
               const isBreak = shift.type === 'BREAK' || shift.type === 'SPLIT'
               const badgeColor = SHIFT_TYPE_COLOR[shift.type] || '#10b981'
 
@@ -1786,6 +1834,21 @@ export default function ShiftsManager() {
                         >
                           {isBreak ? 'BREAK' : shift.type}
                         </span>
+                        {branchFilter === 'ALL' && (
+                          <span
+                            className="badge"
+                            style={{
+                              marginLeft: '0.3rem',
+                              backgroundColor: 'rgba(100, 116, 139, 0.14)',
+                              color: 'var(--text-muted)',
+                              fontWeight: 600,
+                              fontSize: '0.64rem',
+                              padding: '0.1rem 0.35rem',
+                            }}
+                          >
+                            {getUnitDisplayLabel(shift.branchId)}
+                          </span>
+                        )}
                       </div>
 
                       <div style={{ display: 'flex', gap: '0.25rem', flexShrink: 0 }}>

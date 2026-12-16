@@ -24,6 +24,60 @@ export interface ShiftRecord {
   [key: string]: any
 }
 
+export type ShiftUnitKey = 'godwin' | 'delish-mama' | 'delish-gelato' | 'valken'
+
+export function normalizeShiftUnit(branchOrUnit?: string | null): ShiftUnitKey {
+  const val = String(branchOrUnit || '').trim().toLowerCase()
+  if (val.includes('gelato') || val === 'branch-dmg' || val === 'dmg' || val === 'delish-gelato') {
+    return 'delish-gelato'
+  }
+  if (val.includes('delish') || val === 'branch-dm' || val === 'dm' || val === 'delish-mama') {
+    return 'delish-mama'
+  }
+  if (val.includes('valken') || val === 'branch-vk' || val === 'vk' || val === 'valken') {
+    return 'valken'
+  }
+  return 'godwin'
+}
+
+export function unitKeyToBranchId(unit: ShiftUnitKey): string {
+  if (unit === 'delish-mama') return 'branch-dm'
+  if (unit === 'delish-gelato') return 'branch-dmg'
+  if (unit === 'valken') return 'branch-vk'
+  return 'mock-1'
+}
+
+function readDeletedShiftIds(): Set<string> {
+  const deleted = new Set<string>()
+  const allDirs = getAllDataDirs()
+  for (const dir of allDirs) {
+    for (const rel of ['deleted_shifts.json', path.join('shift_vault', 'deleted_shifts.json')]) {
+      const list = safeReadJsonFile<string[]>(path.join(dir, rel), [])
+      if (Array.isArray(list)) {
+        list.forEach((id) => {
+          if (id) deleted.add(String(id).trim())
+        })
+      }
+    }
+  }
+  return deleted
+}
+
+function addDeletedShiftId(id: string): void {
+  const cleanId = String(id).trim()
+  if (!cleanId) return
+  const deleted = readDeletedShiftIds()
+  deleted.add(cleanId)
+  const arr = Array.from(deleted)
+  writeToAllTiers('deleted_shifts.json', arr)
+  const allDirs = getAllDataDirs()
+  for (const dir of allDirs) {
+    const vDir = path.join(dir, 'shift_vault')
+    ensureDirExists(vDir)
+    safeWriteJsonFile(path.join(vDir, 'deleted_shifts.json'), arr)
+  }
+}
+
 export const DEFAULT_SHIFTS: ShiftRecord[] = [
   {
     id: 'shift-1',
@@ -72,15 +126,17 @@ export const DEFAULT_SHIFTS: ShiftRecord[] = [
  */
 export function getMergedShifts(): ShiftRecord[] {
   const map = new Map<string, ShiftRecord>()
+  const deletedIds = readDeletedShiftIds()
 
   const mergeShift = (s: any) => {
     if (!s || !s.id) return
+    const key = String(s.id).trim()
+    if (deletedIds.has(key)) return
     // Standard Morning Shift is 08:00 to 20:00 (8 AM - 8 PM)
     if (s.name === 'Morning Shift' && (s.startTime === '09:00' || s.endTime === '18:00')) {
       s.startTime = '08:00'
       s.endTime = '20:00'
     }
-    const key = String(s.id).trim()
     const existing = map.get(key)
 
     if (!existing) {
@@ -98,12 +154,9 @@ export function getMergedShifts(): ShiftRecord[] {
     }
   }
 
-  // 1. Start with defaults (ensures Afternoon Shift always exists)
-  DEFAULT_SHIFTS.forEach(mergeShift)
-
   const allDirs = getAllDataDirs()
 
-  // 2. Read Primary and Backup files across all directories
+  // 1. Read Primary and Backup files across all directories
   for (const dir of allDirs) {
     for (const filename of ['hr_shifts.json', 'hr_shifts_backup.json']) {
       const fPath = path.join(dir, filename)
@@ -112,20 +165,32 @@ export function getMergedShifts(): ShiftRecord[] {
     }
   }
 
-  // 3. Read Master Vault files across all directories
+  // 2. Read Master Vault files across all directories
   for (const dir of allDirs) {
     const mv = path.join(dir, 'shift_vault', 'master_shifts.json')
     const list = safeReadJsonFile<any[]>(mv, [])
     if (Array.isArray(list)) list.forEach(mergeShift)
   }
 
-  const merged = Array.from(map.values())
+  // 3. Seed independent default shifts per unit if not deleted
+  DEFAULT_SHIFTS.forEach((def) => {
+    if (!deletedIds.has(def.id) && !map.has(def.id)) {
+      map.set(def.id, { ...def, branchId: def.branchId || 'mock-1' })
+    }
+  })
 
-  // Ensure Morning Shift custom times are preserved and Afternoon Shift exists
-  const hasAfternoon = merged.some(s => s.name?.toLowerCase().includes('afternoon') || s.id === 'shift-afternoon')
-  if (!hasAfternoon) {
-    merged.splice(1, 0, DEFAULT_SHIFTS[1])
+  const extraUnits: ShiftUnitKey[] = ['delish-mama', 'delish-gelato', 'valken']
+  for (const unit of extraUnits) {
+    const bId = unitKeyToBranchId(unit)
+    for (const def of DEFAULT_SHIFTS) {
+      const scopedId = `${def.id}__${unit}`
+      if (!deletedIds.has(scopedId) && !map.has(scopedId)) {
+        map.set(scopedId, { ...def, id: scopedId, branchId: bId })
+      }
+    }
   }
+
+  const merged = Array.from(map.values())
 
   // Self-heal: Save merged list to all tiers so all files are in sync
   saveAllShifts(merged)
@@ -183,6 +248,7 @@ export function createShift(newShift: ShiftRecord): ShiftRecord {
  * Delete a shift by id.
  */
 export function deleteShift(id: string): ShiftRecord[] {
+  addDeletedShiftId(id)
   let shifts = getMergedShifts()
   shifts = shifts.filter(s => s.id !== id)
   saveAllShifts(shifts)
