@@ -166,14 +166,21 @@ export async function POST(req: NextRequest) {
     const isExactUnitSec =
       identifier === 'sec-dm' ||
       identifier === 'sec-dm@godwinhotels.com' ||
+      identifier === 'delishmama' ||
+      identifier === 'sec-delishmama' ||
       identifier === 'terminal2' ||
       identifier === 'terminal-2' ||
       identifier === 'sec-dmg' ||
       identifier === 'sec-dmg@godwinhotels.com' ||
+      identifier === 'gelato' ||
+      identifier === 'delishgelato' ||
       identifier === 'terminal3' ||
       identifier === 'terminal-3' ||
       identifier === 'sec-vk' ||
       identifier === 'sec-vk@godwinhotels.com' ||
+      identifier === 'valken' ||
+      identifier === 'sec-valken' ||
+      identifier === 'valken@godwinhotels.com' ||
       identifier === 'terminal4' ||
       identifier === 'terminal-4'
 
@@ -208,10 +215,17 @@ export async function POST(req: NextRequest) {
       'terminal-1': 'sec-001',
       'terminal2': 'sec-dm',
       'terminal-2': 'sec-dm',
+      'delishmama': 'sec-dm',
+      'sec-delishmama': 'sec-dm',
       'terminal3': 'sec-dmg',
       'terminal-3': 'sec-dmg',
+      'gelato': 'sec-dmg',
+      'delishgelato': 'sec-dmg',
       'terminal4': 'sec-vk',
       'terminal-4': 'sec-vk',
+      'valken': 'sec-vk',
+      'sec-valken': 'sec-vk',
+      'valken@godwinhotels.com': 'sec-vk',
     }
     const mappedTerminalId = terminalAliasToId[identifier]
 
