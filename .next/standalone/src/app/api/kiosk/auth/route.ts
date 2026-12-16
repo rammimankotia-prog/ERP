@@ -161,14 +161,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Your account has been deactivated. You cannot log in. Please contact Admin.' }, { status: 403 })
     }
 
-    // Identify generic Godwin campus security aliases (must NOT swallow sec-dm / sec-dmg / sec-vk)
+    // Identify generic Godwin campus security aliases (must NOT swallow sec-dm / sec-dmg / sec-vk / terminal2-4)
     const isExactUnitSec =
       identifier === 'sec-dm' ||
       identifier === 'sec-dm@godwinhotels.com' ||
+      identifier === 'terminal2' ||
+      identifier === 'terminal-2' ||
       identifier === 'sec-dmg' ||
       identifier === 'sec-dmg@godwinhotels.com' ||
+      identifier === 'terminal3' ||
+      identifier === 'terminal-3' ||
       identifier === 'sec-vk' ||
-      identifier === 'sec-vk@godwinhotels.com'
+      identifier === 'sec-vk@godwinhotels.com' ||
+      identifier === 'terminal4' ||
+      identifier === 'terminal-4'
 
     const isSecurityAlias =
       !isExactUnitSec &&
@@ -180,7 +186,9 @@ export async function POST(req: NextRequest) {
         identifier === 'sec@godwinhotels.com' ||
         identifier === 'security@godwinhotels.com' ||
         identifier === 'sec-gg' ||
-        identifier === 'sec-gd')
+        identifier === 'sec-gd' ||
+        identifier === 'terminal1' ||
+        identifier === 'terminal-1')
 
     const isAdminAlias =
       identifier === 'admin' ||
@@ -194,7 +202,20 @@ export async function POST(req: NextRequest) {
     // 1. First check system users (from users.json & DEFAULT_USERS) - exact match FIRST
     const users = getMergedUsers()
 
+    const terminalAliasToId: Record<string, string> = {
+      'terminal1': 'sec-001',
+      'terminal-1': 'sec-001',
+      'terminal2': 'sec-dm',
+      'terminal-2': 'sec-dm',
+      'terminal3': 'sec-dmg',
+      'terminal-3': 'sec-dmg',
+      'terminal4': 'sec-vk',
+      'terminal-4': 'sec-vk',
+    }
+    const mappedTerminalId = terminalAliasToId[identifier]
+
     let sysUser = users.find(u => {
+      if (mappedTerminalId && u.id?.toLowerCase() === mappedTerminalId) return true
       const uMail = (u.email || '').trim().toLowerCase()
       const uUsername = (u.username || '').trim().toLowerCase()
       const uId = (u.id || '').trim().toLowerCase()

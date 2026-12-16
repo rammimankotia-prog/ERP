@@ -145,6 +145,20 @@ export default function KioskPage() {
     return null;
   }, [kioskGuard, user]);
 
+  const terminalInfo = useMemo(() => {
+    const allowed = (guardAllowedBranches || []).map(b => b.toLowerCase());
+    if (allowed.length === 1 && allowed[0] === 'branch-dm') {
+      return { title: 'Terminal 2 – Delish Mama', subtitle: 'Delish Mama Attendance Kiosk' };
+    }
+    if (allowed.length === 1 && allowed[0] === 'branch-dmg') {
+      return { title: 'Terminal 3 – Delish Mama & Gelato', subtitle: 'Delish Mama and Gelato Attendance Kiosk' };
+    }
+    if (allowed.length === 1 && allowed[0] === 'branch-vk') {
+      return { title: 'Terminal 4 – Valken', subtitle: 'Valken Attendance Kiosk' };
+    }
+    return { title: 'Terminal 1 – Front Desk', subtitle: 'Self-Service Attendance Kiosk' };
+  }, [guardAllowedBranches]);
+
   // Fetch active employee list with today's real-time punch status
   const fetchEmployees = async (overrideAllowed?: string[] | null) => {
     try {
@@ -456,7 +470,7 @@ export default function KioskPage() {
                 textOverflow: 'ellipsis',
               }}
             >
-              Terminal 1 &ndash; Front Desk
+              {terminalInfo.title}
             </h1>
             <p
               style={{
@@ -469,7 +483,7 @@ export default function KioskPage() {
                 whiteSpace: 'nowrap',
               }}
             >
-              Self-Service Attendance Kiosk
+              {terminalInfo.subtitle}
             </p>
           </div>
         </div>
@@ -650,9 +664,36 @@ export default function KioskPage() {
               <h2 style={{ margin: '0 0 0.5rem 0', fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-main)' }}>
                 Security Guard Station
               </h2>
-              <p style={{ margin: '0 0 1.5rem 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                Gate Kiosk is locked. Please sign in with on-duty Security Guard or Admin credentials to activate attendance punch terminal.
+              <p style={{ margin: '0 0 1rem 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                Gate Kiosk is locked. Select your Terminal or sign in with Security Guard / Admin credentials.
               </p>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.45rem', marginBottom: '1.1rem' }}>
+                {[
+                  { label: 'Terminal 1 · Godwin', id: 'sec@godwinhotels.com' },
+                  { label: 'Terminal 2 · Delish Mama', id: 'sec-dm@godwinhotels.com' },
+                  { label: 'Terminal 3 · Delish Gelato', id: 'sec-dmg@godwinhotels.com' },
+                  { label: 'Terminal 4 · Valken', id: 'sec-vk@godwinhotels.com' },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setGuardLoginUser(t.id)}
+                    style={{
+                      padding: '0.45rem 0.5rem',
+                      borderRadius: '8px',
+                      border: guardLoginUser.toLowerCase() === t.id ? '2px solid #d97706' : '1px solid var(--border)',
+                      backgroundColor: guardLoginUser.toLowerCase() === t.id ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-main)',
+                      color: 'var(--text-main)',
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
 
               {guardLoginError && (
                 <div
