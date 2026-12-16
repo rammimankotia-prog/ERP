@@ -97,7 +97,7 @@ export default function Sidebar() {
               letterSpacing: '0.04em',
               margin: 0
             }}>
-              Hospitality &amp; Tour Mgmt
+              HR &amp; Attendance Software
             </p>
           </div>
 
