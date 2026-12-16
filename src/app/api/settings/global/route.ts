@@ -47,10 +47,10 @@ export async function GET() {
       geminiKey: rawConfig.geminiKey || "",
       model: rawConfig.model || "gemini-2.5-flash",
       slabs: rawConfig.slabs || { silver: 5, gold: 10, platinum: 15 },
-      outletLogos: rawConfig.outletLogos || {
-        "branch-dm": "",
-        "branch-dmg": "",
-        "branch-vk": "",
+      outletLogos: {
+        "branch-dm": rawConfig.outletLogos?.["branch-dm"] || "/delish_mama_logo.png",
+        "branch-dmg": rawConfig.outletLogos?.["branch-dmg"] || "/delish_mama_logo.png",
+        "branch-vk": rawConfig.outletLogos?.["branch-vk"] || "/delish_mama_logo.png",
       },
       geofence: rawConfig.geofence || {
         enabled: true,

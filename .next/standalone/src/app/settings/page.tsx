@@ -48,9 +48,9 @@ export default function SettingsPage() {
   });
   const [geofenceStatus, setGeofenceStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [outletLogos, setOutletLogos] = useState<Record<string, string>>({
-    'branch-dm': '',
-    'branch-dmg': '',
-    'branch-vk': '',
+    'branch-dm': '/delish_mama_logo.png',
+    'branch-dmg': '/delish_mama_logo.png',
+    'branch-vk': '/delish_mama_logo.png',
   });
   const [logoStatus, setLogoStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
 
@@ -107,9 +107,9 @@ export default function SettingsPage() {
         if (data.geminiKey) setIsKeyActive(true);
         if (data.outletLogos && typeof data.outletLogos === 'object') {
           setOutletLogos({
-            'branch-dm': data.outletLogos['branch-dm'] || '',
-            'branch-dmg': data.outletLogos['branch-dmg'] || '',
-            'branch-vk': data.outletLogos['branch-vk'] || '',
+            'branch-dm': data.outletLogos['branch-dm'] || '/delish_mama_logo.png',
+            'branch-dmg': data.outletLogos['branch-dmg'] || '/delish_mama_logo.png',
+            'branch-vk': data.outletLogos['branch-vk'] || '/delish_mama_logo.png',
           });
         }
         if (data.geofence) {
@@ -621,7 +621,7 @@ export default function SettingsPage() {
               return (
                 <div key={outlet.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem', padding: '0.9rem 1rem', borderRadius: '12px', border: theme === 'light' ? '1px solid #e2e8f0' : '1px solid #334155', background: theme === 'light' ? '#f8fafc' : '#1e293b' }}>
                   <img
-                    src={currentLogo || '/godwin_logo.svg'}
+                    src={currentLogo || '/delish_mama_logo.png'}
                     alt={outlet.name}
                     width={48}
                     height={48}

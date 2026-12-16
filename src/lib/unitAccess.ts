@@ -155,8 +155,14 @@ export function parseAllowedBranchesParam(param?: string | null): string[] | nul
 
 export type OutletLogos = Record<string, string>;
 
+export const DEFAULT_OUTLET_LOGOS: OutletLogos = {
+  'branch-dm': '/delish_mama_logo.png',
+  'branch-dmg': '/delish_mama_logo.png',
+  'branch-vk': '/delish_mama_logo.png',
+};
+
 /**
- * Resolves the outlet's brand name and logo URL (falling back to /godwin_logo.svg).
+ * Resolves the outlet's brand name and logo URL (falling back to outlet default or /godwin_logo.svg).
  */
 export function getOutletBrandInfo(
   empOrHint?: any,
@@ -180,21 +186,21 @@ export function getOutletBrandInfo(
     return {
       branchId,
       brandName: 'Delish Mama',
-      logoUrl: outletLogos?.['branch-dm'] || '/godwin_logo.svg',
+      logoUrl: outletLogos?.['branch-dm'] || DEFAULT_OUTLET_LOGOS['branch-dm'],
     };
   }
   if (branchId === 'branch-dmg') {
     return {
       branchId,
       brandName: 'Delish Mama and Gelato',
-      logoUrl: outletLogos?.['branch-dmg'] || '/godwin_logo.svg',
+      logoUrl: outletLogos?.['branch-dmg'] || DEFAULT_OUTLET_LOGOS['branch-dmg'],
     };
   }
   if (branchId === 'branch-vk') {
     return {
       branchId,
       brandName: 'Valken',
-      logoUrl: outletLogos?.['branch-vk'] || '/godwin_logo.svg',
+      logoUrl: outletLogos?.['branch-vk'] || DEFAULT_OUTLET_LOGOS['branch-vk'],
     };
   }
   return {
