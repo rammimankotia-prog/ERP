@@ -82,18 +82,22 @@ const BRANCH_OPTIONS = [
   { id: 'branch-vk', label: 'Valken' },
 ];
 
-function getTerminalLabelForUser(u: User): string | null {
-  if (u.role !== 'Security Guard' && !String(u.id || '').toLowerCase().startsWith('sec-')) return null;
+function getTerminalLabelsForUser(u: User): string[] {
+  if (u.role !== 'Security Guard' && !String(u.id || '').toLowerCase().startsWith('sec-')) return [];
   const branches = Array.isArray(u.allowedBranches) && u.allowedBranches.length > 0
     ? u.allowedBranches
     : (u.branchId ? [u.branchId] : []);
-  if (branches.includes('branch-vk')) return '🖥️ Terminal 4 · Valken';
-  if (branches.includes('branch-dmg')) return '🖥️ Terminal 3 · Gelato';
-  if (branches.includes('branch-dm')) return '🖥️ Terminal 2 · Delish Mama';
+  const labels: string[] = [];
   if (branches.some(b => ['branch-gg', 'branch-gd', 'branch-ig', 'branch-cb'].includes(b))) {
-    return '🖥️ Terminal 1 · Godwin';
+    labels.push('🖥️ Terminal 1 · Godwin');
   }
-  return u.branchName ? `🖥️ ${u.branchName}` : '🖥️ Terminal 1 · Godwin';
+  if (branches.includes('branch-dm')) labels.push('🖥️ Terminal 2 · Delish Mama');
+  if (branches.includes('branch-dmg')) labels.push('🖥️ Terminal 3 · Gelato');
+  if (branches.includes('branch-vk')) labels.push('🖥️ Terminal 4 · Valken');
+  if (labels.length === 0) {
+    labels.push(u.branchName ? `🖥️ ${u.branchName}` : '🖥️ Terminal 1 · Godwin');
+  }
+  return labels;
 }
 
 const EMPTY_PERMISSIONS: PermissionSet = {
@@ -724,18 +728,22 @@ export default function UsersManagementPage() {
                           <span style={{ padding: '3px 10px', borderRadius: 999, fontSize: '0.75rem', fontWeight: 700, background: badge.bg, color: badge.color }}>
                             {u.role}
                           </span>
-                          {getTerminalLabelForUser(u) && (
-                            <span style={{
-                              padding: '2px 8px',
-                              borderRadius: 6,
-                              fontSize: '0.7rem',
-                              fontWeight: 700,
-                              background: isLight ? '#eff6ff' : 'rgba(59,130,246,0.15)',
-                              color: isLight ? '#1d4ed8' : '#93c5fd',
-                              border: `1px solid ${isLight ? '#bfdbfe' : 'rgba(59,130,246,0.3)'}`,
-                            }}>
-                              {getTerminalLabelForUser(u)}
-                            </span>
+                          {getTerminalLabelsForUser(u).length > 0 && (
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem' }}>
+                              {getTerminalLabelsForUser(u).map(lbl => (
+                                <span key={lbl} style={{
+                                  padding: '2px 8px',
+                                  borderRadius: 6,
+                                  fontSize: '0.7rem',
+                                  fontWeight: 700,
+                                  background: isLight ? '#eff6ff' : 'rgba(59,130,246,0.15)',
+                                  color: isLight ? '#1d4ed8' : '#93c5fd',
+                                  border: `1px solid ${isLight ? '#bfdbfe' : 'rgba(59,130,246,0.3)'}`,
+                                }}>
+                                  {lbl}
+                                </span>
+                              ))}
+                            </div>
                           )}
                         </div>
                       </td>
@@ -944,21 +952,31 @@ export default function UsersManagementPage() {
                       </button>
                     </div>
 
-                    {/* Quick Terminal Presets */}
+                    {/* Multi-Select Terminal Access (Godwin, Delish Mama, Delish Mama Gelato, Valken) */}
+                    <div style={{ fontSize: '0.74rem', fontWeight: 700, color: isLight ? '#78350f' : '#fcd34d', marginBottom: '0.4rem' }}>
+                      Terminals This ID Can Access (Click to Toggle 1 or Multiple):
+                    </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '0.5rem', marginBottom: '0.9rem' }}>
                       {TERMINAL_PRESETS.map(preset => {
-                        const isActive = formData.branchId === preset.branchId;
+                        const isActive = preset.allowedBranches.every(b => formData.allowedBranches.includes(b));
                         return (
                           <button
                             key={preset.key}
                             type="button"
                             onClick={() => {
-                              setFormData(p => ({
-                                ...p,
-                                branchId: preset.branchId,
-                                branchName: preset.branchName,
-                                allowedBranches: [...preset.allowedBranches],
-                              }));
+                              setFormData(p => {
+                                const next = isActive
+                                  ? p.allowedBranches.filter(b => !preset.allowedBranches.includes(b))
+                                  : Array.from(new Set([...p.allowedBranches, ...preset.allowedBranches]));
+                                const finalList = next.length > 0 ? next : [...preset.allowedBranches];
+                                const firstMatched = TERMINAL_PRESETS.find(t => t.allowedBranches.some(b => finalList.includes(b)));
+                                return {
+                                  ...p,
+                                  branchId: firstMatched?.branchId || finalList[0],
+                                  branchName: firstMatched?.branchName || preset.branchName,
+                                  allowedBranches: finalList,
+                                };
+                              });
                             }}
                             style={{
                               padding: '0.55rem 0.75rem',
@@ -970,9 +988,13 @@ export default function UsersManagementPage() {
                               fontSize: '0.76rem',
                               cursor: 'pointer',
                               textAlign: 'left',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
                             }}
                           >
-                            🖥️ {preset.label}
+                            <span>🖥️ {preset.label}</span>
+                            <span>{isActive ? '✓' : '+'}</span>
                           </button>
                         );
                       })}
