@@ -6,10 +6,28 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/settings/__PAGE__",
-    "/settings",
-    "/_index",
-    "/_head"
-  ]
+    "/settings/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/2f9343d9444f88be89c9c4c139f4309dfa88db4a5e3c4c5fbfe19c071abf8630/$/settings",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/settings/page"
+    },
+    "isFallback": false
+  }
 }

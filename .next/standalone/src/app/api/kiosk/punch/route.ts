@@ -4,6 +4,8 @@ import path from 'path'
 import { getMergedAttendance, saveAttendanceRecord, findActiveAttendanceForEmployee } from '@/lib/attendanceStorage'
 import { getMergedShifts, getEmployeeRosterShift, updateEmployeeRosterShift } from '@/lib/shiftStorage'
 import { getAllEmployees } from '@/lib/employeeData'
+import { getEffectiveOutletLocations } from '@/lib/geofence'
+import { isEmployeeInAllowedBranches, resolveEmployeeBranch } from '@/lib/unitAccess'
 
 const DATA_DIR = process.env.PERSISTENT_DATA_DIR || path.join(process.cwd(), 'data')
 const ATTENDANCE_FILE = path.join(DATA_DIR, 'hr_attendance.json')
@@ -24,21 +26,22 @@ const HOTEL_LAT = 28.64574210;
 const HOTEL_LNG = 77.21535140;
 const ALLOWED_RADIUS_METERS = 350;
 
-function getGeofenceConfig() {
+function getGeofenceConfig(employeeBranch?: string | null) {
   const config = readJson<any>(CONFIG_FILE, LOCAL_CONFIG_FILE, {})
   const radius = typeof config?.geofence?.radius === 'number' ? config.geofence.radius : ALLOWED_RADIUS_METERS
   const enabled = config?.geofence?.enabled !== undefined ? config.geofence.enabled : true
 
-  // Use config override if present, else fall back to verified GMB pin
-  const primaryLat = config?.geofence?.lat ? Number(config.geofence.lat) : HOTEL_LAT
-  const primaryLng = config?.geofence?.lng ? Number(config.geofence.lng) : HOTEL_LNG
-
-  const locations = [
-    // PRIMARY — Hotel Grand Godwin (Google My Business verified pin)
-    { name: 'Hotel Grand Godwin', lat: primaryLat, lng: primaryLng, radiusMeters: radius },
-    // SECONDARY — Hotel Godwin Deluxe (same campus group)
-    { name: 'Hotel Godwin Deluxe', lat: 28.6445, lng: 77.2142, radiusMeters: radius },
-  ]
+  const customOutlets = Array.isArray(config?.geofence?.outlets) ? config.geofence.outlets : []
+  const locations = getEffectiveOutletLocations(customOutlets, employeeBranch).map(loc => {
+    if (loc.id === 'branch-gg' && config?.geofence?.lat && config?.geofence?.lng) {
+      return {
+        ...loc,
+        lat: Number(config.geofence.lat),
+        lng: Number(config.geofence.lng),
+      }
+    }
+    return loc
+  })
 
   return { enabled, radius, locations }
 }
@@ -339,8 +342,27 @@ export async function POST(req: NextRequest) {
     let minDistance = 0
     let nearestHotel = 'Hotel Grand Godwin'
 
+    // Security Guard unit isolation: prevent a unit-scoped guard from punching staff of another unit
+    if (effectiveMode === 'SECURITY' && emp) {
+      try {
+        const cookieVal = req.cookies.get('kiosk_employee')?.value
+        if (cookieVal) {
+          const parsedGuard = JSON.parse(decodeURIComponent(cookieVal))
+          if (Array.isArray(parsedGuard?.allowedBranches) && parsedGuard.allowedBranches.length > 0) {
+            if (!isEmployeeInAllowedBranches(emp, parsedGuard.allowedBranches)) {
+              return NextResponse.json(
+                { error: 'Access Denied: You can only mark attendance for staff in your own unit.' },
+                { status: 403 }
+              )
+            }
+          }
+        }
+      } catch {}
+    }
+
     // GEOFENCE VALIDATION: Mandatory for ALL employees, ONLY Admin and Security Guard are exempt
-    const { enabled: geofenceEnabled, locations: hotelLocations, radius: defaultRadius } = getGeofenceConfig()
+    const empBranchInfo = emp ? resolveEmployeeBranch(emp) : null
+    const { enabled: geofenceEnabled, locations: hotelLocations, radius: defaultRadius } = getGeofenceConfig(empBranchInfo?.branchName)
 
     const isSecurityGuard =
       effectiveMode === 'SECURITY' ||

@@ -6,11 +6,33 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/hr/attendance/__PAGE__",
-    "/hr/attendance",
-    "/hr",
-    "/_index",
-    "/_head"
-  ]
+    "/hr/attendance/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/0b0461cac80ec2d84ca215e66e09003ae49458a1bc392997da0330831891e861/$/hr/attendance",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/hr/attendance/page"
+    },
+    "isFallback": false
+  }
 }

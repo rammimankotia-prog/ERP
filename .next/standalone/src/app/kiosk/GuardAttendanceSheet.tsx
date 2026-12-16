@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useMemo } from 'react'
+import { BRANCH_DEFINITIONS, hotelBranchPriority } from '@/lib/unitAccess'
 
 interface DayInfo {
   dayNumber: number
@@ -72,10 +73,31 @@ const MONTH_NAMES = [
 export default function GuardAttendanceSheet({
   isLight,
   onPunchEmployee,
+  allowedBranches: propAllowedBranches,
 }: {
   isLight: boolean
   onPunchEmployee?: (empId: string) => void
+  allowedBranches?: string[] | null
 }) {
+  const [resolvedAllowedBranches, setResolvedAllowedBranches] = useState<string[] | null>(
+    propAllowedBranches ?? null
+  )
+
+  useEffect(() => {
+    if (propAllowedBranches && propAllowedBranches.length > 0) {
+      setResolvedAllowedBranches(propAllowedBranches)
+      return
+    }
+    try {
+      const saved = localStorage.getItem('kiosk_employee') || sessionStorage.getItem('kiosk_employee')
+      if (saved) {
+        const parsed = JSON.parse(saved)
+        if (Array.isArray(parsed?.allowedBranches) && parsed.allowedBranches.length > 0) {
+          setResolvedAllowedBranches(parsed.allowedBranches)
+        }
+      }
+    } catch {}
+  }, [propAllowedBranches])
   const now = new Date()
   const currentYear = now.getFullYear()
   const currentMonth = now.getMonth()
@@ -112,6 +134,9 @@ export default function GuardAttendanceSheet({
         departmentId: deptFilter,
         search: search.trim(),
       })
+      if (resolvedAllowedBranches && resolvedAllowedBranches.length > 0) {
+        query.set('allowedBranches', resolvedAllowedBranches.join(','))
+      }
       const res = await fetch(`/api/kiosk/sheet?${query.toString()}`)
       if (!res.ok) {
         throw new Error('Failed to load roster sheet')
@@ -164,25 +189,24 @@ export default function GuardAttendanceSheet({
     setSelectedMonth(currentMonth)
   }
 
-  // Extract branches and departments for dropdowns (Hotel Grand Godwin & Godwin Deluxe first)
+  // Extract branches and departments for dropdowns (scoped to guard's allowed branches if restricted)
   const availableBranches = useMemo(() => {
-    const defaultBranches = ['Hotel Grand Godwin', 'Hotel Godwin Deluxe', 'Indian Grill', 'Cafe Brownie']
-    const s = new Set<string>(defaultBranches)
+    const allowedSet = resolvedAllowedBranches && resolvedAllowedBranches.length > 0
+      ? new Set(resolvedAllowedBranches.map(b => b.toLowerCase()))
+      : null
+    const s = new Set<string>()
+    BRANCH_DEFINITIONS.forEach(b => {
+      if (!allowedSet || allowedSet.has(b.id.toLowerCase()) || allowedSet.has(b.name.toLowerCase())) {
+        s.add(b.name)
+      }
+    })
     if (sheetData) {
       sheetData.employees.forEach(e => {
         if (e.branch) s.add(e.branch)
       })
     }
-    const priority = (name: string) => {
-      const l = (name || '').toLowerCase()
-      if (l.includes('grand godwin')) return 1
-      if (l.includes('godwin deluxe')) return 2
-      if (l.includes('indian grill')) return 3
-      if (l.includes('cafe brownie') || l.includes('brownie')) return 4
-      return 10
-    }
-    return Array.from(s).sort((a, b) => priority(a) - priority(b))
-  }, [sheetData])
+    return Array.from(s).sort((a, b) => hotelBranchPriority(a) - hotelBranchPriority(b))
+  }, [sheetData, resolvedAllowedBranches])
 
   const availableDepts = useMemo(() => {
     if (!sheetData) return []

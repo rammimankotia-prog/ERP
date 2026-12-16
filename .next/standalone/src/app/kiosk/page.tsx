@@ -6,6 +6,7 @@ import { useTheme } from '@/components/ThemeProvider';
 import { useAuth } from '@/components/AuthProvider';
 import OneTapPunchInterface, { EmployeeInfo } from '@/components/OneTapPunchInterface';
 import { verifyStaffLocation } from '@/lib/geofence';
+import { BRANCH_DEFINITIONS, hotelBranchPriority } from '@/lib/unitAccess';
 
 export default function KioskPage() {
   const { theme, toggleTheme } = useTheme();
@@ -127,10 +128,31 @@ export default function KioskPage() {
     return () => clearInterval(timer);
   }, []);
 
+  const guardAllowedBranches: string[] | null = useMemo(() => {
+    const isAdminUser =
+      user &&
+      (user.role === 'Master Admin' || user.role === 'ADMIN' || user.role === 'Manager');
+    if (isAdminUser) return null;
+
+    const fromGuard = kioskGuard?.allowedBranches;
+    if (Array.isArray(fromGuard) && fromGuard.length > 0) return fromGuard;
+
+    const fromUser = user?.allowedBranches;
+    if (Array.isArray(fromUser) && fromUser.length > 0) return fromUser;
+
+    if (kioskGuard?.branchId) return [kioskGuard.branchId];
+    if (user?.branchId) return [user.branchId];
+    return null;
+  }, [kioskGuard, user]);
+
   // Fetch active employee list with today's real-time punch status
-  const fetchEmployees = async () => {
+  const fetchEmployees = async (overrideAllowed?: string[] | null) => {
     try {
-      const res = await fetch('/api/kiosk/employees');
+      const branchesToScope = overrideAllowed !== undefined ? overrideAllowed : guardAllowedBranches;
+      const query = branchesToScope && branchesToScope.length > 0
+        ? `?allowedBranches=${encodeURIComponent(branchesToScope.join(','))}`
+        : '';
+      const res = await fetch(`/api/kiosk/employees${query}`);
       if (res.ok) {
         const data = await res.json();
         setEmployees(data.employees || []);
@@ -143,13 +165,13 @@ export default function KioskPage() {
   };
 
   useEffect(() => {
-    fetchEmployees();
+    fetchEmployees(guardAllowedBranches);
     const pollInterval = setInterval(() => {
-      fetchEmployees();
+      fetchEmployees(guardAllowedBranches);
     }, 15000);
-    const onFocus = () => fetchEmployees();
+    const onFocus = () => fetchEmployees(guardAllowedBranches);
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') fetchEmployees();
+      if (document.visibilityState === 'visible') fetchEmployees(guardAllowedBranches);
     };
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibilityChange);
@@ -158,28 +180,28 @@ export default function KioskPage() {
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, []);
+  }, [guardAllowedBranches]);
 
   const [selectedHotel, setSelectedHotel] = useState('ALL');
   const [sortOption, setSortOption] = useState<'SHIFT' | 'HOTEL' | 'NAME' | 'ID'>('SHIFT');
 
-  // Hotels list (Hotel Grand Godwin & Hotel Godwin Deluxe first)
+  // Hotels list (scoped to guard's allowed branches if restricted)
   const hotels = useMemo(() => {
-    const defaultHotels = ['Hotel Grand Godwin', 'Hotel Godwin Deluxe', 'Indian Grill', 'Cafe Brownie'];
-    const s = new Set<string>(defaultHotels);
+    const allowedSet = guardAllowedBranches && guardAllowedBranches.length > 0
+      ? new Set(guardAllowedBranches.map(b => b.toLowerCase()))
+      : null;
+
+    const s = new Set<string>();
+    BRANCH_DEFINITIONS.forEach(b => {
+      if (!allowedSet || allowedSet.has(b.id.toLowerCase()) || allowedSet.has(b.name.toLowerCase())) {
+        s.add(b.name);
+      }
+    });
     employees.forEach(e => {
       if (e.branch) s.add(e.branch);
     });
-    const priority = (name: string) => {
-      const l = (name || '').toLowerCase();
-      if (l.includes('grand godwin')) return 1;
-      if (l.includes('godwin deluxe')) return 2;
-      if (l.includes('indian grill')) return 3;
-      if (l.includes('cafe brownie') || l.includes('brownie')) return 4;
-      return 10;
-    };
-    return Array.from(s).sort((a, b) => priority(a) - priority(b));
-  }, [employees]);
+    return Array.from(s).sort((a, b) => hotelBranchPriority(a) - hotelBranchPriority(b));
+  }, [employees, guardAllowedBranches]);
 
   // Departments list
   const departments = useMemo(() => {
@@ -222,46 +244,29 @@ export default function KioskPage() {
       return 9999;
     };
 
-    const hotelPriority = (bName: string) => {
-      const l = (bName || '').toLowerCase();
-      if (l.includes('grand godwin')) return 1;
-      if (l.includes('godwin deluxe')) return 2;
-      if (l.includes('indian grill')) return 3;
-      if (l.includes('cafe brownie') || l.includes('brownie')) return 4;
-      return 10;
-    };
-
     return list.sort((a, b) => {
       if (sortOption === 'SHIFT') {
-        // 1. Working staff before Weekly Off
         const offA = a.isOff || a.morningTime === 'OFF' ? 1 : 0;
         const offB = b.isOff || b.morningTime === 'OFF' ? 1 : 0;
         if (offA !== offB) return offA - offB;
 
-        // Current IST hour
         const now = new Date();
         const istHour = parseInt(now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false }), 10);
-        const isMorning = istHour >= 5 && istHour < 14; // 5:00 AM to 1:59 PM is Morning Arrival window
+        const isMorning = istHour >= 5 && istHour < 14;
 
         if (isMorning) {
-          // ===== MORNING: Employees whose arrival time has arrived appear on top =====
-          // A. Staff pending punch-in come first
           const pendingInA = !a.checkedIn ? 0 : 1;
           const pendingInB = !b.checkedIn ? 0 : 1;
           if (pendingInA !== pendingInB) return pendingInA - pendingInB;
 
-          // B. Ordered chronologically by morning shift start time (e.g. 07:00, 08:00, 09:00, 10:00, 13:00)
           const tA = parseTimeMins(a.morningTime);
           const tB = parseTimeMins(b.morningTime);
           if (tA !== tB) return tA - tB;
         } else {
-          // ===== EVENING: Employees whose departure time has arrived appear on top =====
-          // A. Staff currently ON DUTY (checked in, not yet checked out) come first
           const onDutyA = (a.checkedIn && !a.checkedOut) ? 0 : 1;
           const onDutyB = (b.checkedIn && !b.checkedOut) ? 0 : 1;
           if (onDutyA !== onDutyB) return onDutyA - onDutyB;
 
-          // B. Ordered chronologically by evening departure time (e.g. 15:00, 16:00, 17:00, 18:00, 19:00, 20:00)
           const outA = parseTimeMins(a.eveningTime);
           const outB = parseTimeMins(b.eveningTime);
           const isEveExitA = outA >= 13 * 60 && outA < 24 * 60 ? 0 : 1;
@@ -269,7 +274,6 @@ export default function KioskPage() {
           if (isEveExitA !== isEveExitB) return isEveExitA - isEveExitB;
           if (outA !== outB) return outA - outB;
 
-          // C. Night shift arrivals (pending check-in) come next
           const nightInA = !a.checkedIn ? 0 : 1;
           const nightInB = !b.checkedIn ? 0 : 1;
           if (nightInA !== nightInB) return nightInA - nightInB;
@@ -279,14 +283,14 @@ export default function KioskPage() {
         }
 
         // Hotel branch priority
-        const pA = hotelPriority(a.branch || '');
-        const pB = hotelPriority(b.branch || '');
+        const pA = hotelBranchPriority(a.branch || '');
+        const pB = hotelBranchPriority(b.branch || '');
         if (pA !== pB) return pA - pB;
 
         return (a.employeeId || '').localeCompare(b.employeeId || '');
       } else if (sortOption === 'HOTEL') {
-        const pA = hotelPriority(a.branch || '');
-        const pB = hotelPriority(b.branch || '');
+        const pA = hotelBranchPriority(a.branch || '');
+        const pB = hotelBranchPriority(b.branch || '');
         if (pA !== pB) return pA - pB;
         const bComp = (a.branch || '').localeCompare(b.branch || '');
         if (bComp !== 0) return bComp;
@@ -329,6 +333,9 @@ export default function KioskPage() {
               role: dKiosk.employee.role || 'Security Guard',
               department: dKiosk.employee.department,
               designation: dKiosk.employee.designation,
+              branchId: dKiosk.employee.branchId || null,
+              branchName: dKiosk.employee.branchName || null,
+              allowedBranches: dKiosk.employee.allowedBranches || null,
             };
             const payload = JSON.stringify({
               ...dKiosk.employee,
@@ -337,6 +344,9 @@ export default function KioskPage() {
             });
             localStorage.setItem('kiosk_employee', payload);
             sessionStorage.setItem('kiosk_employee', payload);
+            try {
+              document.cookie = `kiosk_employee=${encodeURIComponent(payload)}; path=/; max-age=2592000; SameSite=Lax`;
+            } catch {}
             setKioskGuard(dKiosk.employee);
           }
         }

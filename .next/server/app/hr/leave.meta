@@ -6,11 +6,33 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/hr/leave/__PAGE__",
-    "/hr/leave",
-    "/hr",
-    "/_index",
-    "/_head"
-  ]
+    "/hr/leave/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/0cce7ded6086efc88ffb18c361bb311645e1ce71dabe60d744ec5abe94bf5e2b/$/hr/leave",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/hr/leave/page"
+    },
+    "isFallback": false
+  }
 }

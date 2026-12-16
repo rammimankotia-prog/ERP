@@ -6,6 +6,12 @@ import { getMergedAttendance } from '@/lib/attendanceStorage'
 
 import { parseTimeToISTMinutes } from '@/app/api/hr/reports/route'
 import { getAllEmployees } from '@/lib/employeeData'
+import {
+  resolveEmployeeBranch,
+  isEmployeeInAllowedBranches,
+  hotelBranchPriority,
+  parseAllowedBranchesParam,
+} from '@/lib/unitAccess'
 
 export const dynamic = 'force-dynamic'
 
@@ -74,6 +80,19 @@ export async function GET(req: NextRequest) {
   const departmentId = searchParams.get('departmentId')
   const search = searchParams.get('search')
 
+  let allowedBranches = parseAllowedBranchesParam(searchParams.get('allowedBranches'))
+  if (!allowedBranches) {
+    try {
+      const cookieVal = req.cookies.get('kiosk_employee')?.value
+      if (cookieVal) {
+        const parsed = JSON.parse(decodeURIComponent(cookieVal))
+        if (Array.isArray(parsed?.allowedBranches) && parsed.allowedBranches.length > 0) {
+          allowedBranches = parsed.allowedBranches
+        }
+      }
+    } catch {}
+  }
+
   let targetYear = yearParam ? parseInt(yearParam, 10) : currentYear
   let targetMonth = monthParam !== null && monthParam !== undefined && monthParam !== ''
     ? parseInt(monthParam, 10)
@@ -122,26 +141,14 @@ export async function GET(req: NextRequest) {
   // 2. Fetch Employees (Unified via getAllEmployees)
   const allEmps = await getAllEmployees()
   let employees: any[] = allEmps
-    .filter((e: any) => e.status === 'ACTIVE' || !e.status)
+    .filter((e: any) => (e.status === 'ACTIVE' || !e.status) && isEmployeeInAllowedBranches(e, allowedBranches))
     .map((e: any) => {
-      const empIdNorm = (e.employeeId || e.id || '').trim().toUpperCase()
-      let branchName = 'Hotel Grand Godwin'
-      if (typeof e.branch === 'object' && e.branch?.name) {
-        branchName = e.branch.name
-      } else if (typeof e.branch === 'string' && e.branch.trim()) {
-        branchName = e.branch.trim()
-      } else if (e.branchId === 'branch-gd' || empIdNorm.startsWith('GD-')) {
-        branchName = 'Hotel Godwin Deluxe'
-      } else if (e.branchId === 'branch-ig' || empIdNorm.startsWith('IG-')) {
-        branchName = 'Indian Grill'
-      } else if (e.branchId === 'branch-cb' || empIdNorm.startsWith('CB-')) {
-        branchName = 'Cafe Brownie'
-      }
+      const { branchId: resolvedBranchId, branchName } = resolveEmployeeBranch(e)
 
       return {
         ...e,
         branch: branchName,
-        branchId: e.branchId || (typeof e.branch === 'object' ? e.branch?.id : null),
+        branchId: resolvedBranchId,
         department: typeof e.department === 'object' ? (e.department?.name || 'Operations') : (e.department || 'Operations'),
       }
     })
@@ -161,19 +168,9 @@ export async function GET(req: NextRequest) {
     )
   }
 
-  // Sort by Hotel Name: Hotel Grand Godwin first, then Hotel Godwin Deluxe, then others
-  const hotelPriority = (bName: string) => {
-    const lower = (bName || '').toLowerCase()
-    if (lower.includes('grand godwin')) return 1
-    if (lower.includes('godwin deluxe')) return 2
-    if (lower.includes('indian grill')) return 3
-    if (lower.includes('cafe brownie') || lower.includes('brownie')) return 4
-    return 10
-  }
-
   employees.sort((a, b) => {
-    const pA = hotelPriority(a.branch)
-    const pB = hotelPriority(b.branch)
+    const pA = hotelBranchPriority(a.branch)
+    const pB = hotelBranchPriority(b.branch)
     if (pA !== pB) return pA - pB
     const bCompare = (a.branch || '').localeCompare(b.branch || '')
     if (bCompare !== 0) return bCompare

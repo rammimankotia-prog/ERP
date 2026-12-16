@@ -6,10 +6,28 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/kiosk/__PAGE__",
-    "/kiosk",
-    "/_index",
-    "/_head"
-  ]
+    "/kiosk/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/80481bb95dbf5cb0758ce07df0b085a31a84d266f882ed247a8e7591c8a1fb10/$/kiosk",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/kiosk/page"
+    },
+    "isFallback": false
+  }
 }

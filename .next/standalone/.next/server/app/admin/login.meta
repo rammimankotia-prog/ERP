@@ -6,11 +6,33 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/admin/login/__PAGE__",
-    "/admin/login",
-    "/admin",
-    "/_index",
-    "/_head"
-  ]
+    "/admin/login/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/6a10a526da73ed91eae0fb55a2752fc40011a6792de85c7d1f178a436f5e126a/$/admin/login",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/login/page"
+    },
+    "isFallback": false
+  }
 }

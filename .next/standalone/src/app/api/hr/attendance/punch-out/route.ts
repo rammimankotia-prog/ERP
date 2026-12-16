@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PrismaClient } from '@prisma/client'
 import { saveAttendanceRecord } from '@/lib/attendanceStorage'
-import { isWithinAnyHotelFence } from '@/lib/geofence'
+import { isWithinAnyHotelFence, getEffectiveOutletLocations } from '@/lib/geofence'
 import fs from 'fs'
 import path from 'path'
 
@@ -17,10 +17,11 @@ function getGeofenceSettings() {
       return {
         enabled: parsed?.geofence?.enabled !== undefined ? parsed.geofence.enabled : true,
         radius: typeof parsed?.geofence?.radius === 'number' ? parsed.geofence.radius : 350,
+        outlets: Array.isArray(parsed?.geofence?.outlets) ? parsed.geofence.outlets : undefined,
       }
     }
   } catch {}
-  return { enabled: true, radius: 350 }
+  return { enabled: true, radius: 350, outlets: undefined }
 }
 
 export async function POST(req: NextRequest) {
@@ -128,7 +129,8 @@ export async function POST(req: NextRequest) {
         }, { status: 400 })
       }
 
-      const fenceResult = isWithinAnyHotelFence(lat, lng, accuracy, geoSettings.radius)
+      const effectiveLocations = getEffectiveOutletLocations(geoSettings.outlets)
+      const fenceResult = isWithinAnyHotelFence(lat, lng, accuracy, geoSettings.radius, effectiveLocations)
       if (!fenceResult.allowed) {
         return NextResponse.json({
           error: 'GEO_FENCE_VIOLATION',

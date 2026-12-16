@@ -6,11 +6,33 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/kiosk/dashboard/__PAGE__",
-    "/kiosk/dashboard",
-    "/kiosk",
-    "/_index",
-    "/_head"
-  ]
+    "/kiosk/dashboard/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/024d130003894f0756243688e3ff2e28ea1a17920dcaee2e6c4c786892b37078/$/kiosk/dashboard",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/kiosk/dashboard/page"
+    },
+    "isFallback": false
+  }
 }

@@ -6,11 +6,33 @@
   },
   "segmentPaths": [
     "/_tree",
-    "/_full",
-    "/hr/payroll/__PAGE__",
-    "/hr/payroll",
-    "/hr",
-    "/_index",
-    "/_head"
-  ]
+    "/hr/payroll/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/12632e93ca2b45797756a4550ff4e1d7ff46019ea24ef101f14eb61ba0fa43be/$/hr/payroll",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/hr/payroll/page"
+    },
+    "isFallback": false
+  }
 }

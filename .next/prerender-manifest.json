@@ -2,6 +2,10 @@
   "version": 4,
   "routes": {
     "/": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 11140,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -26,6 +30,10 @@
       ]
     },
     "/_global-error": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 9446,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -51,6 +59,10 @@
     },
     "/_not-found": {
       "initialStatus": 404,
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 11307,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -75,6 +87,10 @@
       ]
     },
     "/admin/login": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 13829,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -104,6 +120,9 @@
         "content-type": "image/png",
         "x-next-cache-tags": "_N_T_/layout,_N_T_/apple-icon.png/layout,_N_T_/apple-icon.png/route,_N_T_/apple-icon.png"
       },
+      "routeType": "route",
+      "response": "complete",
+      "compute": "static",
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -133,6 +152,9 @@
         "content-type": "image/x-icon",
         "x-next-cache-tags": "_N_T_/layout,_N_T_/favicon.ico/layout,_N_T_/favicon.ico/route,_N_T_/favicon.ico"
       },
+      "routeType": "route",
+      "response": "complete",
+      "compute": "static",
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -157,6 +179,10 @@
       ]
     },
     "/hr/attendance": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 12584,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -181,6 +207,10 @@
       ]
     },
     "/hr/leave": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 11348,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -205,6 +235,10 @@
       ]
     },
     "/hr/payroll": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 11660,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -229,6 +263,10 @@
       ]
     },
     "/hr/reports": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 11450,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -258,6 +296,9 @@
         "content-type": "image/png",
         "x-next-cache-tags": "_N_T_/layout,_N_T_/icon.png/layout,_N_T_/icon.png/route,_N_T_/icon.png"
       },
+      "routeType": "route",
+      "response": "complete",
+      "compute": "static",
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -287,6 +328,9 @@
         "content-type": "image/svg+xml",
         "x-next-cache-tags": "_N_T_/layout,_N_T_/icon.svg/layout,_N_T_/icon.svg/route,_N_T_/icon.svg"
       },
+      "routeType": "route",
+      "response": "complete",
+      "compute": "static",
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -311,6 +355,10 @@
       ]
     },
     "/kiosk": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 16523,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -335,6 +383,10 @@
       ]
     },
     "/kiosk/dashboard": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 11295,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -359,6 +411,10 @@
       ]
     },
     "/login": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 14248,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -383,6 +439,10 @@
       ]
     },
     "/logout": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 11345,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -407,6 +467,10 @@
       ]
     },
     "/operations": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 10785,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -431,6 +495,10 @@
       ]
     },
     "/settings": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 11029,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -455,6 +523,10 @@
       ]
     },
     "/users": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 10775,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -482,8 +554,8 @@
   "dynamicRoutes": {},
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "e6674d922270e86ce908002ae6499495",
-    "previewModeSigningKey": "6dfbba07d048f5d0f5fbe2638d990988a997fe00b4a324d4e210d69c4a9d955b",
-    "previewModeEncryptionKey": "e5af2aab9c0c98bfd3d415cce0ce2acd60475146e1f7c427c6d5605c89e8a020"
+    "previewModeId": "f273e988aa5e747307c55b1fae7a623c",
+    "previewModeSigningKey": "f0ee517a4d6801013f8f0532e028c237810c5d47f29091521f085a4c0d9465fd",
+    "previewModeEncryptionKey": "55fa828baf293aa06bb859328d88a83b51631964f9f299892ba2cfd1b2229505"
   }
 }
