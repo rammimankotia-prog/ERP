@@ -11,25 +11,8 @@ export default function TopNavbar() {
   const { theme, toggleTheme } = useTheme();
   const { isCollapsed, toggleSidebar, toggleMobileSidebar } = useSidebar();
   const pathname = usePathname();
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [deployState, setDeployState] = useState<'idle' | 'deploying' | 'success' | 'error'>('idle');
   const [deployMsg, setDeployMsg] = useState('');
-
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
-  }, []);
-
-  const handleToggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-    } else {
-      document.exitFullscreen().catch(() => {});
-    }
-  };
 
   const isMasterAdmin = !!(
     user && (
@@ -268,33 +251,6 @@ export default function TopNavbar() {
         >
           <span style={{ fontSize: '1rem' }}>{isLight ? '🌙' : '☀️'}</span>
           <span className="hide-on-mobile">{isLight ? 'Dark' : 'Light'}</span>
-        </button>
-
-        {/* Fullscreen Toggle Button (Desktop only) */}
-        <button
-          type="button"
-          onClick={handleToggleFullscreen}
-          title={isFullscreen ? 'Exit Full Screen' : 'Toggle Full Screen'}
-          className="hide-on-mobile"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-            padding: '0.45rem 0.75rem',
-            minHeight: '36px',
-            borderRadius: '9px',
-            border: isLight ? '1px solid #cbd5e1' : '1px solid #334155',
-            background: isLight ? '#f8fafc' : 'rgba(255, 255, 255, 0.08)',
-            color: isLight ? '#475569' : '#cbd5e1',
-            cursor: 'pointer',
-            fontSize: '0.8rem',
-            fontWeight: 700,
-            transition: 'all 0.15s ease',
-            flexShrink: 0
-          }}
-        >
-          <span style={{ fontSize: '0.9rem' }}>{isFullscreen ? '🗗' : '⛶'}</span>
-          <span>{isFullscreen ? 'Exit' : 'Full'}</span>
         </button>
 
         {/* User profile + Online Indicator (Compact on Mobile) */}
