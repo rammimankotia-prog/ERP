@@ -215,7 +215,7 @@ export default function TopNavbar() {
                 ? (deployMsg || 'Server Updated!')
                 : deployState === 'error'
                 ? (deployMsg || 'Failed!')
-                : 'Live Server Par Activate Karein'}
+                : 'Activate on Live Server'}
             </span>
             <span className="show-on-mobile" style={{ display: 'none' }}>
               {deployState === 'deploying' ? 'Syncing...' : deployState === 'success' ? 'Done' : 'Activate'}
