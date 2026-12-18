@@ -248,6 +248,31 @@ export async function createEmployee(data: {
 
   const fileEmployees = readJsonFile<any[]>(EMPLOYEES_FILE, [])
 
+  const normalizePhone = (p?: string) => {
+    const digits = String(p || '').replace(/\D/g, '')
+    return digits.length > 10 ? digits.slice(-10) : digits
+  }
+  const cleanEmail = String(data.email || '').trim().toLowerCase()
+  const cleanPhone = normalizePhone(data.contactNo)
+  const cleanFullName = `${String(data.firstName || '').trim()} ${String(data.lastName || '').trim()}`.trim().toLowerCase()
+
+  const duplicateEmp = fileEmployees.find((e: any) => {
+    if (String(e.status || '').toUpperCase() === 'INACTIVE') return false
+    const eEmail = String(e.email || '').trim().toLowerCase()
+    const ePhone = normalizePhone(e.contactNo)
+    const eFullName = `${String(e.firstName || '').trim()} ${String(e.lastName || '').trim()}`.trim().toLowerCase()
+    if (cleanEmail && eEmail === cleanEmail) return true
+    if (cleanPhone && cleanPhone.length >= 8 && ePhone === cleanPhone) return true
+    if (cleanFullName && eFullName === cleanFullName && e.branchId === data.branchId) return true
+    return false
+  })
+
+  if (duplicateEmp) {
+    throw new Error(
+      `⚠️ Warning: Employee already added with this record (${duplicateEmp.firstName} ${duplicateEmp.lastName || ''} · ${duplicateEmp.employeeId || duplicateEmp.id}). Duplicate record cannot be created.`
+    )
+  }
+
   // Calculate next sequential ID for this branch prefix
   const matchingEmployees = fileEmployees.filter((e: any) =>
     e.employeeId && e.employeeId.startsWith(branchPrefix + '-')

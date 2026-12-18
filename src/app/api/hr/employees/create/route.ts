@@ -109,6 +109,41 @@ export async function POST(req: NextRequest) {
 
     const fileEmployees = readJsonFile<any[]>(EMPLOYEES_FILE, LOCAL_EMPLOYEES_FILE, [])
 
+    // Duplicate check: Email, Contact Number, or Full Name + Branch
+    const normalizePhone = (p?: string) => {
+      const digits = String(p || '').replace(/\D/g, '')
+      return digits.length > 10 ? digits.slice(-10) : digits
+    }
+    const cleanEmail = data.email.trim().toLowerCase()
+    const cleanPhone = normalizePhone(data.contactNo)
+    const cleanFullName = `${data.firstName.trim()} ${data.lastName.trim()}`.trim().toLowerCase()
+
+    const duplicateEmp = fileEmployees.find((e: any) => {
+      if (String(e.status || '').toUpperCase() === 'INACTIVE') return false
+      const eEmail = String(e.email || '').trim().toLowerCase()
+      const ePhone = normalizePhone(e.contactNo)
+      const eFullName = `${String(e.firstName || '').trim()} ${String(e.lastName || '').trim()}`.trim().toLowerCase()
+      if (cleanEmail && eEmail === cleanEmail) return true
+      if (cleanPhone && cleanPhone.length >= 8 && ePhone === cleanPhone) return true
+      if (cleanFullName && eFullName === cleanFullName && e.branchId === data.branchId) return true
+      return false
+    })
+
+    if (duplicateEmp) {
+      const matchReason =
+        String(duplicateEmp.email || '').trim().toLowerCase() === cleanEmail
+          ? `Email: ${duplicateEmp.email}`
+          : normalizePhone(duplicateEmp.contactNo) === cleanPhone
+            ? `Phone: ${duplicateEmp.contactNo}`
+            : `Name & Branch`
+      return NextResponse.json(
+        {
+          error: `⚠️ Warning: Employee already added with this record (${duplicateEmp.firstName} ${duplicateEmp.lastName || ''} · ${duplicateEmp.employeeId || duplicateEmp.id} · ${matchReason}). Duplicate record cannot be created.`,
+        },
+        { status: 409 }
+      )
+    }
+
     // Calculate next sequential ID for this branch prefix
     const matchingEmployees = fileEmployees.filter((e: any) =>
       e.employeeId && e.employeeId.startsWith(branchPrefix + '-')
