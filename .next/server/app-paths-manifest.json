@@ -28,6 +28,7 @@
   "/api/hr/shifts/route": "app/api/hr/shifts/route.js",
   "/api/kiosk/attendance/route": "app/api/kiosk/attendance/route.js",
   "/api/kiosk/auth/route": "app/api/kiosk/auth/route.js",
+  "/api/kiosk/change-password/route": "app/api/kiosk/change-password/route.js",
   "/api/kiosk/employees/route": "app/api/kiosk/employees/route.js",
   "/api/kiosk/punch/route": "app/api/kiosk/punch/route.js",
   "/api/kiosk/sheet/route": "app/api/kiosk/sheet/route.js",

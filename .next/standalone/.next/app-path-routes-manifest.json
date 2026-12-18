@@ -28,6 +28,7 @@
   "/api/hr/shifts/route": "/api/hr/shifts",
   "/api/kiosk/attendance/route": "/api/kiosk/attendance",
   "/api/kiosk/auth/route": "/api/kiosk/auth",
+  "/api/kiosk/change-password/route": "/api/kiosk/change-password",
   "/api/kiosk/employees/route": "/api/kiosk/employees",
   "/api/kiosk/punch/route": "/api/kiosk/punch",
   "/api/kiosk/sheet/route": "/api/kiosk/sheet",

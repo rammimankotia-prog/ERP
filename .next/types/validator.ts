@@ -635,6 +635,16 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/api/kiosk/change-password/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/kiosk/change-password">> = Specific
+  const handler = {} as typeof import("../../src/app/api/kiosk/change-password/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/api/kiosk/employees/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/kiosk/employees">> = Specific

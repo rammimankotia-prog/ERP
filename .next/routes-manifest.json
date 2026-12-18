@@ -254,6 +254,12 @@
       "namedRegex": "^/api/kiosk/auth(?:/)?$"
     },
     {
+      "page": "/api/kiosk/change-password",
+      "regex": "^/api/kiosk/change\\-password(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/kiosk/change\\-password(?:/)?$"
+    },
+    {
       "page": "/api/kiosk/employees",
       "regex": "^/api/kiosk/employees(?:/)?$",
       "routeKeys": {},

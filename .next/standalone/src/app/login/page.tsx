@@ -25,6 +25,17 @@ export default function LoginPage() {
   const [outletLogos, setOutletLogos] = useState<OutletLogos>({});
   const [urlUnitHint, setUrlUnitHint] = useState<string>('');
 
+  // Staff Reset Password states
+  const [showResetPassword, setShowResetPassword] = useState(false);
+  const [resetId, setResetId] = useState('');
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showResetPwds, setShowResetPwds] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetError, setResetError] = useState('');
+  const [resetSuccess, setResetSuccess] = useState('');
+
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const p = new URLSearchParams(window.location.search);
@@ -212,6 +223,49 @@ export default function LoginPage() {
       setStaffError('Unable to connect. Please check your network.');
     } finally {
       setStaffLoading(false);
+    }
+  };
+
+  const handleStaffResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetError('');
+    setResetSuccess('');
+
+    if (newPassword.trim() !== confirmNewPassword.trim()) {
+      setResetError('New Password and Confirm New Password do not match.');
+      return;
+    }
+
+    setResetLoading(true);
+    try {
+      const res = await fetch('/api/kiosk/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          identifier: resetId.trim(),
+          oldPassword: oldPassword.trim(),
+          newPassword: newPassword.trim(),
+          confirmPassword: confirmNewPassword.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setResetSuccess(data.message || 'Password updated successfully! Please login with your new password.');
+        setStaffId(resetId.trim());
+        setStaffPassword('');
+        setOldPassword('');
+        setNewPassword('');
+        setConfirmNewPassword('');
+        setTimeout(() => {
+          setShowResetPassword(false);
+        }, 1800);
+      } else {
+        setResetError(data.error || 'Failed to update password.');
+      }
+    } catch {
+      setResetError('Unable to connect. Please check your network.');
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -459,7 +513,32 @@ export default function LoginPage() {
               </div>
 
               <div className="lp-field">
-                <label className="lp-label">Password</label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <label className="lp-label" style={{ marginBottom: 0 }}>Password</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResetId(staffId);
+                      setResetError('');
+                      setResetSuccess('');
+                      setOldPassword('');
+                      setNewPassword('');
+                      setConfirmNewPassword('');
+                      setShowResetPassword(true);
+                    }}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#059669',
+                      fontSize: '0.78rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      padding: 0,
+                    }}
+                  >
+                    🔑 Reset Password
+                  </button>
+                </div>
                 <div className="lp-input-wrap lp-focus-green">
                   <span className="lp-input-icon">🔑</span>
                   <input
@@ -533,6 +612,141 @@ export default function LoginPage() {
                 )}
               </button>
             </form>
+            {showResetPassword && (
+              <div
+                style={{
+                  marginTop: '1.25rem',
+                  padding: '1.15rem',
+                  borderRadius: '14px',
+                  border: '1.5px solid #a7f3d0',
+                  background: 'rgba(16, 185, 129, 0.06)',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 800, color: '#065f46' }}>
+                    🔑 Reset Staff Password
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowResetPassword(false)}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#64748b',
+                      fontSize: '0.78rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ✕ Close
+                  </button>
+                </div>
+
+                <form onSubmit={handleStaffResetPassword} className="lp-form" style={{ gap: '0.75rem' }}>
+                  {resetError && (
+                    <div className="lp-alert lp-alert-error">
+                      <span>⚠️</span>
+                      <span>{resetError}</span>
+                    </div>
+                  )}
+                  {resetSuccess && (
+                    <div
+                      className="lp-alert"
+                      style={{
+                        background: '#ecfdf5',
+                        color: '#065f46',
+                        border: '1px solid #a7f3d0',
+                      }}
+                    >
+                      <span>✅</span>
+                      <span>{resetSuccess}</span>
+                    </div>
+                  )}
+
+                  <div className="lp-field">
+                    <label className="lp-label">Staff ID or Email</label>
+                    <div className="lp-input-wrap lp-focus-green">
+                      <span className="lp-input-icon">🪪</span>
+                      <input
+                        type="text"
+                        required
+                        value={resetId}
+                        onChange={e => setResetId(e.target.value)}
+                        placeholder="e.g. DM-1001 or your email"
+                        className="lp-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="lp-field">
+                    <label className="lp-label">Old Password</label>
+                    <div className="lp-input-wrap lp-focus-green">
+                      <span className="lp-input-icon">🔒</span>
+                      <input
+                        type={showResetPwds ? 'text' : 'password'}
+                        required
+                        value={oldPassword}
+                        onChange={e => setOldPassword(e.target.value)}
+                        placeholder="Enter old password"
+                        className="lp-input"
+                      />
+                      <button
+                        type="button"
+                        className="lp-eye-btn"
+                        onClick={() => setShowResetPwds(v => !v)}
+                        aria-label="Toggle passwords"
+                      >
+                        {showResetPwds ? '🙈' : '👁️'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="lp-field">
+                    <label className="lp-label">New Password</label>
+                    <div className="lp-input-wrap lp-focus-green">
+                      <span className="lp-input-icon">🔑</span>
+                      <input
+                        type={showResetPwds ? 'text' : 'password'}
+                        required
+                        minLength={6}
+                        value={newPassword}
+                        onChange={e => setNewPassword(e.target.value)}
+                        placeholder="Enter new password (min 6 chars)"
+                        className="lp-input"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="lp-field">
+                    <label className="lp-label">Confirm New Password</label>
+                    <div className="lp-input-wrap lp-focus-green">
+                      <span className="lp-input-icon">✅</span>
+                      <input
+                        type={showResetPwds ? 'text' : 'password'}
+                        required
+                        minLength={6}
+                        value={confirmNewPassword}
+                        onChange={e => setConfirmNewPassword(e.target.value)}
+                        placeholder="Re-enter new password"
+                        className="lp-input"
+                      />
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={resetLoading}
+                    className="lp-submit-btn btn-green"
+                  >
+                    {resetLoading ? (
+                      <><span className="lp-spinner" /> Updating Password...</>
+                    ) : (
+                      <><span>💾</span> Update Password &amp; Login</>
+                    )}
+                  </button>
+                </form>
+              </div>
+            )}
           </div>
         )}
 

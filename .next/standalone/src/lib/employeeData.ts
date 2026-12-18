@@ -98,6 +98,83 @@ export function unmarkEmployeeDeactivated(keys: string[]): void {
   } catch {}
 }
 
+export function getPasswordOverrides(): Record<string, { password: string; updatedAt: string }> {
+  const merged: Record<string, { password: string; updatedAt: string }> = {}
+  const allDirs = getAllDataDirs()
+  for (const dir of allDirs) {
+    const data = safeReadJsonFile<Record<string, { password: string; updatedAt: string }>>(
+      path.join(dir, 'employee_passwords.json'),
+      {}
+    )
+    if (data && typeof data === 'object') {
+      for (const [k, v] of Object.entries(data)) {
+        if (!v || !v.password) continue
+        const keyLower = k.toLowerCase().trim()
+        const existing = merged[keyLower]
+        const existingTime = existing?.updatedAt ? new Date(existing.updatedAt).getTime() : 0
+        const newTime = v.updatedAt ? new Date(v.updatedAt).getTime() : 0
+        if (!existing || newTime >= existingTime) {
+          merged[keyLower] = v
+        }
+      }
+    }
+  }
+  return merged
+}
+
+export async function saveEmployeePassword(keys: string[], newPassword: string): Promise<void> {
+  const now = new Date().toISOString()
+  const cleanKeys = keys.map(k => String(k || '').toLowerCase().trim()).filter(Boolean)
+
+  // 1. Save to dedicated employee_passwords.json across all tiers
+  const overrides = getPasswordOverrides()
+  for (const k of cleanKeys) {
+    overrides[k] = { password: newPassword, updatedAt: now }
+  }
+  writeToAllTiers('employee_passwords.json', overrides)
+
+  // 2. Update hr_employees.json and hr_employees_backup.json across all tiers
+  const keySet = new Set(cleanKeys)
+  const allDirs = getAllDataDirs()
+  let updatedList: any[] | null = null
+  for (const dir of allDirs) {
+    for (const filename of ['hr_employees.json', 'hr_employees_backup.json']) {
+      const f = path.join(dir, filename)
+      const list = safeReadJsonFile<any[]>(f, [])
+      if (Array.isArray(list) && list.length > 0) {
+        let changed = false
+        for (let i = 0; i < list.length; i++) {
+          const e = list[i]
+          const eId = String(e.id || '').toLowerCase().trim()
+          const eCode = String(e.employeeId || '').toLowerCase().trim()
+          const eMail = String(e.email || '').toLowerCase().trim()
+          if (keySet.has(eId) || keySet.has(eCode) || keySet.has(eMail)) {
+            list[i] = { ...e, password: newPassword, updatedAt: now }
+            changed = true
+          }
+        }
+        if (changed) {
+          safeWriteJsonFile(f, list)
+          if (!updatedList && filename === 'hr_employees.json') updatedList = list
+        }
+      }
+    }
+  }
+  if (updatedList) {
+    writeToAllTiers('hr_employees.json', updatedList)
+  }
+
+  // 3. Try updating Prisma DB if password column exists
+  try {
+    await (prisma.employee as any).updateMany({
+      where: {
+        OR: cleanKeys.map(k => ({ employeeId: { equals: k, mode: 'insensitive' } })),
+      },
+      data: { password: newPassword },
+    })
+  } catch {}
+}
+
 /**
  * Returns ALL active employees, normalized and unified across Prisma DB,
  * permanent external vault, historical build folders, and local data files.
@@ -264,9 +341,22 @@ export async function getAllEmployees(): Promise<any[]> {
   }
 
   // Final enforcement: Any employee in deactivatedKeys MUST have non-active status,
+  // apply password overrides from employee_passwords.json,
   // and Smita Tamang (CB-1001) is always on fixed 8 AM to 6 PM (08:00 - 18:00) shift.
+  const passwordOverrides = getPasswordOverrides()
   for (const [key, emp] of map.entries()) {
     let updatedEmp = emp
+    const pwMatch =
+      passwordOverrides[String(emp.id || '').toLowerCase().trim()] ||
+      passwordOverrides[String(emp.employeeId || '').toLowerCase().trim()] ||
+      passwordOverrides[String(emp.email || '').toLowerCase().trim()]
+    if (pwMatch && pwMatch.password) {
+      const empTime = emp.updatedAt ? new Date(emp.updatedAt).getTime() : 0
+      const pwTime = pwMatch.updatedAt ? new Date(pwMatch.updatedAt).getTime() : 0
+      if (pwTime >= empTime) {
+        updatedEmp = { ...updatedEmp, password: pwMatch.password }
+      }
+    }
     if (isEmployeeDeactivated(emp, deactivatedKeys) && emp.status === 'ACTIVE') {
       updatedEmp = { ...updatedEmp, status: 'RESIGNED' }
     }
