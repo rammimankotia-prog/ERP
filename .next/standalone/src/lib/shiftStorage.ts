@@ -207,6 +207,23 @@ export function getMergedShifts(): ShiftRecord[] {
     })
   }
 
+  // Seed Delish Mama Gelato Straight Shift (10:00 AM - 01:00 AM) unless deleted
+  const dmgStraightId = 'shift-straight__delish-gelato'
+  if (!deletedIds.has(dmgStraightId) && !map.has(dmgStraightId)) {
+    map.set(dmgStraightId, {
+      id: dmgStraightId,
+      name: 'Straight Shift',
+      type: 'FIXED',
+      startTime: '10:00',
+      endTime: '01:00',
+      firstSlot: null,
+      secondSlot: null,
+      breakTime: null,
+      graceMinutes: 15,
+      branchId: 'branch-dmg',
+    })
+  }
+
   const merged = Array.from(map.values())
 
   // Self-heal: Save merged list to all tiers so all files are in sync
