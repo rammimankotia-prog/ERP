@@ -15,6 +15,7 @@ import {
   ensureDirExists
 } from './persistentVault'
 import { isNightShiftTime } from './shiftStorage'
+import { SEEDED_DELISH_EMPLOYEES } from './seededEmployees'
 
 const prisma = new PrismaClient()
 
@@ -246,6 +247,19 @@ export async function getAllEmployees(): Promise<any[]> {
           }
         }
       }
+    }
+  }
+
+  // 2b. Ensure seeded Delish Mama & Delish Mama Gelato staff are present unless explicitly deleted
+  for (const emp of SEEDED_DELISH_EMPLOYEES) {
+    const key = (emp.employeeId || emp.id || '').toUpperCase().trim()
+    if (!key || isEmployeeDeleted(emp, deletedKeys)) continue
+    if (!map.has(key)) {
+      const isDeactivated = isEmployeeDeactivated(emp, deactivatedKeys)
+      map.set(key, {
+        ...emp,
+        status: isDeactivated ? 'RESIGNED' : (emp.status || 'ACTIVE'),
+      })
     }
   }
 
