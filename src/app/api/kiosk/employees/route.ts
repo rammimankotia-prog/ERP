@@ -16,15 +16,31 @@ function getAllowedBranchesFromRequest(req: NextRequest): string[] | null {
   const fromQuery = parseAllowedBranchesParam(param)
   if (fromQuery) return fromQuery
 
-  try {
-    const cookieVal = req.cookies.get('kiosk_employee')?.value
-    if (cookieVal) {
-      const parsed = JSON.parse(decodeURIComponent(cookieVal))
-      if (Array.isArray(parsed?.allowedBranches) && parsed.allowedBranches.length > 0) {
-        return parsed.allowedBranches
+  for (const cookieName of ['kiosk_employee', 'GODWIN_LOGGED_IN_USER']) {
+    try {
+      const cookieVal = req.cookies.get(cookieName)?.value
+      if (cookieVal) {
+        const parsed = JSON.parse(decodeURIComponent(cookieVal))
+        if (Array.isArray(parsed?.allowedBranches) && parsed.allowedBranches.length > 0) {
+          return parsed.allowedBranches
+        }
+        const id = String(parsed?.id || parsed?.employeeId || '').toLowerCase().trim()
+        const email = String(parsed?.email || parsed?.username || '').toLowerCase().trim()
+        if (id === 'sec-vk' || email === 'sec-vk@godwinhotels.com' || parsed?.branchId === 'branch-vk') {
+          return ['branch-vk']
+        }
+        if (id === 'sec-dmg' || email === 'sec-dmg@godwinhotels.com' || parsed?.branchId === 'branch-dmg') {
+          return ['branch-dmg']
+        }
+        if (id === 'sec-dm' || email === 'sec-dm@godwinhotels.com' || parsed?.branchId === 'branch-dm') {
+          return ['branch-dm']
+        }
+        if (id === 'sec-001' || email === 'sec@godwinhotels.com' || parsed?.role === 'Security Guard') {
+          return ['branch-gg', 'branch-gd', 'branch-ig', 'branch-cb']
+        }
       }
-    }
-  } catch {}
+    } catch {}
+  }
   return null
 }
 

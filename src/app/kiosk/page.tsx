@@ -8,6 +8,34 @@ import OneTapPunchInterface, { EmployeeInfo } from '@/components/OneTapPunchInte
 import { verifyStaffLocation } from '@/lib/geofence';
 import { BRANCH_DEFINITIONS, hotelBranchPriority, getOutletBrandInfo, OutletLogos } from '@/lib/unitAccess';
 
+function resolveGuardAllowedBranchesFallback(obj: any): string[] | null {
+  if (!obj) return null;
+  if (Array.isArray(obj.allowedBranches) && obj.allowedBranches.length > 0) {
+    return obj.allowedBranches;
+  }
+  const id = String(obj.id || obj.employeeId || '').toLowerCase().trim();
+  const email = String(obj.email || obj.username || '').toLowerCase().trim();
+  if (id === 'sec-vk' || email === 'sec-vk@godwinhotels.com' || obj.branchId === 'branch-vk') {
+    return ['branch-vk'];
+  }
+  if (id === 'sec-dmg' || email === 'sec-dmg@godwinhotels.com' || obj.branchId === 'branch-dmg') {
+    return ['branch-dmg'];
+  }
+  if (id === 'sec-dm' || email === 'sec-dm@godwinhotels.com' || obj.branchId === 'branch-dm') {
+    return ['branch-dm'];
+  }
+  if (
+    id === 'sec-001' ||
+    email === 'sec@godwinhotels.com' ||
+    obj.role === 'Security Guard' ||
+    obj.loginRole === 'security'
+  ) {
+    return ['branch-gg', 'branch-gd', 'branch-ig', 'branch-cb'];
+  }
+  if (obj.branchId) return [obj.branchId];
+  return null;
+}
+
 export default function KioskPage() {
   const { theme, toggleTheme } = useTheme();
   const isLight = theme === 'light';
@@ -20,8 +48,12 @@ export default function KioskPage() {
       const saved = localStorage.getItem('kiosk_employee') || sessionStorage.getItem('kiosk_employee');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && (parsed.loginRole === 'security' || (parsed.department && parsed.department.toLowerCase().includes('security')))) {
-          setKioskGuard(parsed);
+        if (parsed && (parsed.loginRole === 'security' || parsed.role === 'Security Guard' || (parsed.department && parsed.department.toLowerCase().includes('security')))) {
+          const resolvedBranches = resolveGuardAllowedBranchesFallback(parsed);
+          const hydrated = resolvedBranches && (!Array.isArray(parsed.allowedBranches) || parsed.allowedBranches.length === 0)
+            ? { ...parsed, allowedBranches: resolvedBranches }
+            : parsed;
+          setKioskGuard(hydrated);
         }
       }
     } catch {}
@@ -158,14 +190,12 @@ export default function KioskPage() {
       return null;
     }
 
-    const fromGuard = kioskGuard?.allowedBranches;
-    if (Array.isArray(fromGuard) && fromGuard.length > 0) return fromGuard;
+    const fromGuard = resolveGuardAllowedBranchesFallback(kioskGuard);
+    if (fromGuard && fromGuard.length > 0) return fromGuard;
 
-    const fromUser = user?.allowedBranches;
-    if (Array.isArray(fromUser) && fromUser.length > 0) return fromUser;
+    const fromUser = resolveGuardAllowedBranchesFallback(user);
+    if (fromUser && fromUser.length > 0) return fromUser;
 
-    if (kioskGuard?.branchId) return [kioskGuard.branchId];
-    if (user?.branchId) return [user.branchId];
     return null;
   }, [kioskGuard, user, urlTerminal]);
 
@@ -203,6 +233,11 @@ export default function KioskPage() {
   };
 
   useEffect(() => {
+    if (!isGuardAuthenticated) {
+      setEmployees([]);
+      setLoading(false);
+      return;
+    }
     fetchEmployees(guardAllowedBranches);
     const pollInterval = setInterval(() => {
       fetchEmployees(guardAllowedBranches);
@@ -218,7 +253,7 @@ export default function KioskPage() {
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [guardAllowedBranches]);
+  }, [isGuardAuthenticated, guardAllowedBranches]);
 
   const [selectedHotel, setSelectedHotel] = useState('ALL');
   const [sortOption, setSortOption] = useState<'SHIFT' | 'HOTEL' | 'NAME' | 'ID'>('SHIFT');
