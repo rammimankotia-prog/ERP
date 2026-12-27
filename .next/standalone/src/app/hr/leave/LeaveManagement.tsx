@@ -410,7 +410,7 @@ export default function LeaveManagement() {
       )}
 
       {/* Unit Filter Pills */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
+      <div className="leave-unit-tabs" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
         {[
           { id: 'ALL', label: 'All Units' },
           { id: 'godwin', label: 'Godwin' },
@@ -423,6 +423,7 @@ export default function LeaveManagement() {
             <button
               key={u.id}
               type="button"
+              className="leave-unit-chip"
               onClick={() => setSelectedUnit(u.id)}
               style={{
                 padding: '0.4rem 0.85rem',
@@ -510,6 +511,7 @@ export default function LeaveManagement() {
 
       {/* Tabs */}
       <div
+        className="leave-nav-tabs"
         style={{
           display: 'flex',
           gap: '0.5rem',
@@ -527,6 +529,7 @@ export default function LeaveManagement() {
         ] as const).map(([key, label]) => (
           <button
             key={key}
+            className="leave-nav-tab"
             onClick={() => setTab(key)}
             style={{
               padding: '0.75rem 1.4rem',
@@ -554,7 +557,7 @@ export default function LeaveManagement() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div className="card" style={{ position: 'relative', overflow: 'visible' }}>
             {/* Header with Month Navigation and Status Filter */}
-            <div style={{
+            <div className="leave-cal-header" style={{
               display: 'flex',
               flexWrap: 'wrap',
               justifyContent: 'space-between',
@@ -563,7 +566,7 @@ export default function LeaveManagement() {
               marginBottom: '1.5rem'
             }}>
               {/* Month Navigation */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <div className="leave-cal-nav-row" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                 <h2 style={{ color: 'var(--text-main)', fontSize: '1.4rem', fontWeight: 800, margin: 0 }}>
                   {currentDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
                   <span style={{ fontSize: '1rem', fontWeight: 500, color: 'var(--text-muted)', marginLeft: '0.5rem' }}>
@@ -572,6 +575,7 @@ export default function LeaveManagement() {
                 </h2>
                 <div style={{ display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
                   <button
+                    className="leave-cal-nav-btn"
                     onClick={prevMonth}
                     title="Previous Month"
                     style={{
@@ -592,6 +596,7 @@ export default function LeaveManagement() {
                     ‹
                   </button>
                   <button
+                    className="leave-cal-nav-btn"
                     onClick={nextMonth}
                     title="Next Month"
                     style={{
@@ -612,6 +617,7 @@ export default function LeaveManagement() {
                     ›
                   </button>
                   <button
+                    className="leave-cal-nav-btn leave-cal-today-btn"
                     onClick={goToday}
                     style={{
                       padding: '0.35rem 0.8rem',
@@ -631,11 +637,12 @@ export default function LeaveManagement() {
               </div>
 
               {/* Status Filter Pill Buttons */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <div className="leave-cal-filter" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>Filter:</span>
                 {(['ALL', 'APPROVED', 'PENDING'] as const).map(f => (
                   <button
                     key={f}
+                    className="leave-cal-filter-btn"
                     onClick={() => setCalendarFilter(f)}
                     style={{
                       padding: '0.3rem 0.75rem',
@@ -672,7 +679,7 @@ export default function LeaveManagement() {
             </div>
 
             {/* 7-Day Calendar Grid */}
-            <div style={{
+            <div className="leave-cal-grid" style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(7, 1fr)',
               gap: '0.5rem',
@@ -682,6 +689,7 @@ export default function LeaveManagement() {
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, idx) => (
                 <div
                   key={d}
+                  className="leave-cal-dayname"
                   style={{
                     fontWeight: 700,
                     fontSize: '0.8rem',
@@ -699,7 +707,7 @@ export default function LeaveManagement() {
 
               {/* Blank cells for padding before 1st of month */}
               {Array.from({ length: firstDayIndex }).map((_, i) => (
-                <div key={`blank-${i}`} style={{ minHeight: '95px', opacity: 0.2, background: 'transparent' }} />
+                <div key={`blank-${i}`} className="leave-cal-blank" style={{ minHeight: '95px', opacity: 0.2, background: 'transparent' }} />
               ))}
 
               {/* Day cells for current month */}
@@ -718,6 +726,7 @@ export default function LeaveManagement() {
                 return (
                   <div
                     key={dayNum}
+                    className="leave-cal-cell"
                     onClick={() => setSelectedDate(dateStr)}
                     onMouseEnter={() => setHoveredDate(dateStr)}
                     onMouseLeave={() => setHoveredDate(null)}
@@ -1147,8 +1156,8 @@ export default function LeaveManagement() {
 
       {/* TAB 2: LEAVE REQUESTS LIST */}
       {tab === 'requests' && (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div className="table-scroll-container">
+        <div className="card leave-requests-card" style={{ padding: 0, overflow: 'hidden' }}>
+          <div className="table-scroll-container leave-desktop-table">
             <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '850px' }}>
               <thead style={{ backgroundColor: 'var(--bg-main)' }}>
                 <tr>
@@ -1223,6 +1232,82 @@ export default function LeaveManagement() {
             </tbody>
           </table>
           </div>
+
+          {/* Mobile Card List (< 768px) */}
+          <div className="leave-mobile-cards">
+            {unitRequests.length === 0 ? (
+              <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+                No leave requests found
+              </div>
+            ) : unitRequests.map(req => (
+              <div key={req.id} className="leave-mobile-card">
+                <div className="leave-mobile-card-top">
+                  <div>
+                    <div style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '0.95rem' }}>
+                      {req.employeeName || req.employeeId}
+                    </div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      {req.designation || 'Staff'} • <span style={{ color: 'var(--primary)', fontWeight: 600 }}>{req.leaveType.name}</span>
+                    </div>
+                  </div>
+                  <span style={{
+                    padding: '0.2rem 0.6rem',
+                    borderRadius: '99px',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    backgroundColor: `${STATUS_COLOR[req.status]}22`,
+                    color: STATUS_COLOR[req.status],
+                    border: `1px solid ${STATUS_COLOR[req.status]}44`,
+                    flexShrink: 0
+                  }}>
+                    {req.status}
+                  </span>
+                </div>
+
+                <div className="leave-mobile-card-meta">
+                  <div>
+                    <span className="leave-meta-label">From:</span>{' '}
+                    {new Date(req.fromDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </div>
+                  <div>
+                    <span className="leave-meta-label">To:</span>{' '}
+                    {new Date(req.toDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  </div>
+                  <div>
+                    <span className="leave-meta-label">Duration:</span>{' '}
+                    <strong style={{ color: 'var(--primary)' }}>{req.totalDays}d</strong>
+                  </div>
+                </div>
+
+                {req.reason && (
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)', lineHeight: 1.4 }}>
+                    <span className="leave-meta-label">Reason:</span> {req.reason}
+                  </div>
+                )}
+
+                {req.status === 'PENDING' ? (
+                  <div className="leave-mobile-actions">
+                    <button
+                      type="button"
+                      onClick={() => handleApprove(req.id)}
+                      className="leave-action-btn leave-approve-btn"
+                    >
+                      ✓ Approve
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleReject(req.id)}
+                      className="leave-action-btn leave-reject-btn"
+                    >
+                      ✗ Reject
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Status: Processed</div>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -1232,7 +1317,7 @@ export default function LeaveManagement() {
           <h2 style={{ color: 'var(--text-main)', marginBottom: '1.5rem', fontSize: '1.3rem', fontWeight: 800 }}>
             Submit Staff Leave Request
           </h2>
-          <form onSubmit={handleApply} className="responsive-form-grid" style={{ gap: '1.5rem' }}>
+          <form onSubmit={handleApply} className="responsive-form-grid leave-apply-form" style={{ gap: '1.5rem' }}>
             <div className="form-group">
               <label>Employee *</label>
               <select
@@ -1323,7 +1408,7 @@ export default function LeaveManagement() {
             <div style={{ gridColumn: '1 / -1' }} className="form-actions-bar">
               <button
                 type="submit"
-                className="btn btn-primary"
+                className="btn btn-primary leave-submit-btn"
                 disabled={loading}
                 style={{ padding: '0.8rem 2.2rem', fontWeight: 700, opacity: loading ? 0.7 : 1, display: 'flex', alignItems: 'center', gap: '0.5rem' }}
               >
@@ -1333,6 +1418,154 @@ export default function LeaveManagement() {
           </form>
         </div>
       )}
+
+      <style jsx global>{`
+        .leave-mobile-cards {
+          display: none;
+        }
+        @media (max-width: 767px) {
+          .leave-unit-tabs {
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding-bottom: 4px;
+          }
+          .leave-unit-tabs::-webkit-scrollbar {
+            display: none;
+          }
+          .leave-unit-chip {
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
+            min-height: 48px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+          }
+          .leave-nav-tabs {
+            scrollbar-width: none;
+          }
+          .leave-nav-tabs::-webkit-scrollbar {
+            display: none;
+          }
+          .leave-nav-tab {
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
+            min-height: 48px !important;
+            padding: 0.65rem 1rem !important;
+          }
+          .leave-cal-header {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.75rem !important;
+          }
+          .leave-cal-nav-row {
+            flex-wrap: wrap !important;
+            justify-content: space-between !important;
+          }
+          .leave-cal-nav-btn {
+            min-width: 40px !important;
+            min-height: 40px !important;
+          }
+          .leave-cal-today-btn {
+            padding: 0.45rem 0.9rem !important;
+          }
+          .leave-cal-filter {
+            overflow-x: auto !important;
+            flex-wrap: nowrap !important;
+            -webkit-overflow-scrolling: touch;
+          }
+          .leave-cal-filter-btn {
+            flex-shrink: 0 !important;
+            white-space: nowrap !important;
+            min-height: 40px !important;
+          }
+          .leave-cal-grid {
+            gap: 0.25rem !important;
+          }
+          .leave-cal-dayname {
+            font-size: 0.68rem !important;
+            padding: 0.35rem 0.1rem !important;
+          }
+          .leave-cal-blank,
+          .leave-cal-cell {
+            min-height: 54px !important;
+            padding: 0.28rem !important;
+          }
+          .leave-desktop-table {
+            display: none !important;
+          }
+          .leave-mobile-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding: 0.75rem;
+          }
+          .leave-mobile-card {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md, 10px);
+            padding: 0.9rem;
+            background: var(--bg-main);
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+          }
+          .leave-mobile-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.75rem;
+          }
+          .leave-mobile-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+            font-size: 0.82rem;
+            color: var(--text-main);
+          }
+          .leave-meta-label {
+            color: var(--text-muted);
+            font-weight: 600;
+          }
+          .leave-mobile-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.2rem;
+          }
+          .leave-action-btn {
+            min-height: 48px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+          .leave-approve-btn {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid var(--success);
+          }
+          .leave-reject-btn {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error);
+            border: 1px solid var(--error);
+          }
+          .leave-apply-form .form-input,
+          .leave-apply-form select,
+          .leave-apply-form textarea,
+          .leave-apply-form input {
+            min-height: 48px !important;
+            font-size: 16px !important;
+          }
+          .leave-submit-btn {
+            width: 100% !important;
+            min-height: 48px !important;
+            justify-content: center !important;
+          }
+        }
+      `}</style>
     </div>
   )
 }
