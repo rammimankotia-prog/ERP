@@ -50,7 +50,7 @@ const DEFAULT_USERS = [
     username: "vsareen@godwinhotels.com",
     name: "V Sareen",
     email: "vsareen@godwinhotels.com",
-    password: "Balaknath@99",
+    password: "Kunalsareen@1313",
     role: "Master Admin",
     status: "Active",
     createdAt: "2026-09-17",

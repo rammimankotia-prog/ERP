@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { getAllDataDirs, safeReadJsonFile } from "@/lib/persistentVault";
 
 export const dynamic = "force-dynamic";
 
@@ -105,7 +106,7 @@ const DEFAULT_USERS = [
     username: "vsareen@godwinhotels.com",
     name: "V Sareen",
     email: "vsareen@godwinhotels.com",
-    password: "Balaknath@99",
+    password: "Kunalsareen@1313",
     role: "Master Admin",
     status: "Active",
     createdAt: "2026-09-17",
@@ -126,29 +127,38 @@ const DEFAULT_USERS = [
 ];
 
 function getUsers() {
-  let users: any[] = [];
-  // Try persistent dir first, then local data/
-  for (const file of [USERS_FILE, LOCAL_USERS_FILE]) {
-    try {
-      if (fs.existsSync(file)) {
-        const data = fs.readFileSync(file, "utf-8");
-        const parsed = JSON.parse(data);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-           users = parsed;
-           break;
-        }
-      }
-    } catch {}
+  const map = new Map<string, any>();
+
+  // Seed default users first
+  for (const u of DEFAULT_USERS) {
+    const key = (u.id || u.email || u.username).toLowerCase().trim();
+    map.set(key, { ...u });
   }
 
-  if (users.length === 0) {
-    // Write defaults to local data/ as fallback
-    try {
-      const dir = path.dirname(LOCAL_USERS_FILE);
-      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(LOCAL_USERS_FILE, JSON.stringify(DEFAULT_USERS, null, 2));
-    } catch {}
-    users = [...DEFAULT_USERS];
+  // Merge across all persistent tiers (godwin_permanent_data, sibling versions, local data)
+  const allDirs = getAllDataDirs();
+  for (const dir of allDirs) {
+    for (const fn of ["users.json", "users_backup.json"]) {
+      const list = safeReadJsonFile<any[]>(path.join(dir, fn), []);
+      if (Array.isArray(list) && list.length > 0) {
+        for (const u of list) {
+          const key = (u.id || u.email || u.username || "").toLowerCase().trim();
+          if (key) {
+            const existing = map.get(key) || {};
+            map.set(key, { ...existing, ...u });
+          }
+        }
+      }
+    }
+  }
+
+  const users = Array.from(map.values());
+
+  const vSareen = users.find(
+    (u) => u.id === "admin-003" || u.email?.toLowerCase() === "vsareen@godwinhotels.com"
+  );
+  if (vSareen && (!vSareen.password || vSareen.password === "Balaknath@99")) {
+    vSareen.password = "Kunalsareen@1313";
   }
 
   // Security: Always ensure the Master Admin password and email match environment variables if set,
