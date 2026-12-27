@@ -103,6 +103,13 @@ body {
   overflow: hidden;
 }
 
+.app-shell-main {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+}
+
 .sidebar {
   width: var(--sidebar-width);
   background-color: var(--bg-sidebar);
@@ -255,13 +262,19 @@ html.dark input[type="date"]::-webkit-calendar-picker-indicator {
 input, select, textarea {
   font-size: 16px !important;
   -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="date"] {
+  min-height: 44px;
+  line-height: 1.25;
 }
 
 select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2364748b' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.85rem center;
-  padding-right: 2.5rem;
+  padding-right: 2.5rem !important;
 }
 
 /* ===== RESPONSIVE PAGE CONTAINER ===== */
@@ -561,15 +574,17 @@ select {
 /* ===== SAFE AREA (iPhone notch / home indicator) ===== */
 @supports (padding: max(0px)) {
   .top-navbar {
-    padding-left: max(1rem, env(safe-area-inset-left));
-    padding-right: max(1rem, env(safe-area-inset-right));
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
   }
 
   .sidebar {
+    padding-top: max(1.5rem, env(safe-area-inset-top));
     padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
   }
 
-  body {
+  .app-scroll-region {
     padding-bottom: env(safe-area-inset-bottom);
   }
 }

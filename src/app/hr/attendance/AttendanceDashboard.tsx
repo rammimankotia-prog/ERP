@@ -599,7 +599,7 @@ export default function AttendanceDashboard() {
 
       {/* Header Controls (Screen Only) */}
       <div className="no-print" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
+        <div className="att-unit-tabs" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center' }}>
           {[
             { id: 'ALL', label: 'All Units' },
             { id: 'godwin', label: 'Godwin' },
@@ -612,6 +612,7 @@ export default function AttendanceDashboard() {
               <button
                 key={u.id}
                 type="button"
+                className="att-unit-chip"
                 onClick={() => {
                   setSelectedUnit(u.id)
                   setDepartmentFilter('ALL')
@@ -625,6 +626,8 @@ export default function AttendanceDashboard() {
                   fontSize: '0.82rem',
                   fontWeight: 700,
                   cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
                 }}
               >
                 {u.label}
@@ -632,60 +635,65 @@ export default function AttendanceDashboard() {
             )
           })}
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="att-controls-bar" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', justifyContent: 'space-between', alignItems: 'center' }}>
           
           {/* Left filters: Date, Department, Status */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <div className="att-filters-group" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+            <div className="att-filter-item att-filter-date" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               <label style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-muted)' }}>Date:</label>
-              <input 
-                type="date" 
-                value={date} 
-                onChange={e => setDate(e.target.value)}
-                style={{
-                  padding: '0.55rem 0.85rem',
-                  borderRadius: '8px',
-                  border: isPastDate ? '1.5px solid #ef4444' : '1px solid var(--border)',
-                  backgroundColor: 'var(--bg-main)',
-                  color: 'var(--text-main)',
-                  fontWeight: 600,
-                  fontSize: '0.85rem',
-                  outline: 'none'
-                }}
-              />
-              {isPastDate && (
-                <button
-                  onClick={() => setDate(todayStr)}
+              <div className="att-date-row" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', width: '100%' }}>
+                <input 
+                  type="date" 
+                  value={date} 
+                  onChange={e => setDate(e.target.value)}
+                  className="att-field-input"
                   style={{
-                    padding: '0.45rem 0.75rem',
-                    borderRadius: '6px',
-                    border: '1px solid rgba(239, 68, 68, 0.4)',
-                    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-                    color: '#ef4444',
-                    fontWeight: 700,
-                    fontSize: '0.75rem',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem'
+                    padding: '0.55rem 0.85rem',
+                    borderRadius: '8px',
+                    border: isPastDate ? '1.5px solid #ef4444' : '1px solid var(--border)',
+                    backgroundColor: 'var(--bg-main)',
+                    color: 'var(--text-main)',
+                    fontWeight: 600,
+                    fontSize: '0.85rem',
+                    outline: 'none'
                   }}
-                  title="Reset date picker to today"
-                >
-                  <span>📅</span>
-                  <span>Today</span>
-                </button>
-              )}
+                />
+                {isPastDate && (
+                  <button
+                    onClick={() => setDate(todayStr)}
+                    style={{
+                      padding: '0.45rem 0.75rem',
+                      borderRadius: '6px',
+                      border: '1px solid rgba(239, 68, 68, 0.4)',
+                      backgroundColor: 'rgba(239, 68, 68, 0.15)',
+                      color: '#ef4444',
+                      fontWeight: 700,
+                      fontSize: '0.75rem',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.35rem',
+                      flexShrink: 0,
+                    }}
+                    title="Reset date picker to today"
+                  >
+                    <span>📅</span>
+                    <span>Today</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Department Filter */}
             {departments.length > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <div className="att-filter-item att-filter-dept" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                 <label style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-muted)' }}>Dept:</label>
                 <select
                   value={departmentFilter}
                   onChange={e => setDepartmentFilter(e.target.value)}
+                  className="att-field-select"
                   style={{
-                    padding: '0.55rem 0.85rem',
+                    padding: '0.55rem 2.5rem 0.55rem 0.85rem',
                     borderRadius: '8px',
                     border: '1px solid var(--border)',
                     backgroundColor: 'var(--bg-main)',
@@ -705,13 +713,14 @@ export default function AttendanceDashboard() {
             )}
 
             {/* Status Filter */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+            <div className="att-filter-item att-filter-status" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               <label style={{ fontWeight: 600, fontSize: '0.85rem', color: 'var(--text-muted)' }}>Status:</label>
               <select
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value)}
+                className="att-field-select"
                 style={{
-                  padding: '0.55rem 0.85rem',
+                  padding: '0.55rem 2.5rem 0.55rem 0.85rem',
                   borderRadius: '8px',
                   border: '1px solid var(--border)',
                   backgroundColor: 'var(--bg-main)',
@@ -733,12 +742,13 @@ export default function AttendanceDashboard() {
           </div>
 
           {/* Right actions: Search, Print Button, Export CSV */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', flex: '1 1 auto', justifyContent: 'flex-end' }}>
+          <div className="att-actions-group" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', flex: '1 1 auto', justifyContent: 'flex-end' }}>
             <input 
               type="text" 
               placeholder="Search employee or department..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
+              className="att-search-input"
               style={{
                 padding: '0.55rem 0.85rem',
                 borderRadius: '8px',
@@ -756,9 +766,11 @@ export default function AttendanceDashboard() {
             <button
               onClick={handlePrint}
               disabled={loading || logs.length === 0}
+              className="att-btn-print"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: '0.45rem',
                 padding: '0.58rem 1.15rem',
                 borderRadius: '8px',
@@ -775,16 +787,18 @@ export default function AttendanceDashboard() {
               title={`Print Attendance List for ${date} (Formatted for A4 landscape print & PDF)`}
             >
               <span style={{ fontSize: '1rem' }}>🖨️</span>
-              <span>Print Attendance List</span>
+              <span>Print<span className="att-hide-xs"> Attendance List</span></span>
             </button>
 
             {/* Export CSV Button */}
             <button
               onClick={handleExportCSV}
               disabled={loading || filteredLogs.length === 0}
+              className="att-btn-csv"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: '0.35rem',
                 padding: '0.58rem 0.9rem',
                 borderRadius: '8px',
@@ -807,9 +821,11 @@ export default function AttendanceDashboard() {
             <button
               onClick={handleRestoreAttendance}
               disabled={restoreLoading}
+              className="att-btn-restore"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: '0.4rem',
                 padding: '0.58rem 0.9rem',
                 borderRadius: '8px',
@@ -857,7 +873,7 @@ export default function AttendanceDashboard() {
       </div>
 
       {/* Stats Panel (Screen Only) */}
-      <div className="no-print" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '1rem' }}>
+      <div className="no-print att-stats-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '1rem' }}>
         {[
           { label: 'Total Employees', value: totalEmployees, color: '#3b82f6' },
           { label: 'Present Today', value: presentCount, color: '#10b981' },
@@ -866,9 +882,9 @@ export default function AttendanceDashboard() {
           { label: 'On Leave', value: onLeaveCount, color: '#06b6d4' },
           { label: 'Absent', value: absentCount, color: '#ef4444' },
         ].map(stat => (
-          <div key={stat.label} style={{ ...cardStyle, padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center' }}>
+          <div key={stat.label} className="att-stat-card" style={{ ...cardStyle, padding: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center' }}>
             <div style={{ fontSize: '1.75rem', fontWeight: 800, color: stat.color }}>{stat.value}</div>
-            <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)', fontWeight: 500 }}>{stat.label}</div>
+            <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)', fontWeight: 500, textAlign: 'center' }}>{stat.label}</div>
           </div>
         ))}
       </div>
@@ -909,7 +925,7 @@ export default function AttendanceDashboard() {
           </div>
         </div>
 
-        <div className="table-scroll-container">
+        <div className="table-scroll-container att-desktop-table">
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '880px' }}>
             <thead style={{ backgroundColor: 'var(--bg-main)' }}>
               <tr>
@@ -1098,6 +1114,142 @@ export default function AttendanceDashboard() {
             </tbody>
           </table>
         </div>
+
+        {/* Mobile Card View (< 768px Screen Only) */}
+        <div className="no-print att-mobile-cards" style={{ display: 'none' }}>
+          {filteredLogs.length === 0 ? (
+            <div style={{ padding: '2rem 1rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+              {loading ? 'Fetching attendance...' : 'No records found matching current criteria.'}
+            </div>
+          ) : filteredLogs.map((log) => {
+            const hasPunchIn = !!log.punchIn && log.punchIn !== '—' && log.punchIn !== '-'
+            let computedLateMinutes = log.lateMinutes || 0
+            let isLate = hasPunchIn && (log.status === 'LATE' || !!log.isLate)
+            if (hasPunchIn && log.punchIn) {
+              const schedTime = (log.scheduledTime && String(log.scheduledTime).trim()) || '09:00'
+              const schedMins = parseTimeToMinutes(schedTime)
+              const punchMins = parseTimeToMinutes(log.punchIn)
+              const diffMins = Math.max(0, punchMins - schedMins)
+              const dynIsLate = diffMins > 15
+              computedLateMinutes = dynIsLate ? diffMins : 0
+              isLate = dynIsLate
+            }
+            const effectiveStatus = !hasPunchIn
+              ? (log.status === 'ON_LEAVE' ? 'ON_LEAVE' : 'ABSENT')
+              : (isLate ? 'LATE' : (log.status === 'HALF_DAY' ? 'HALF_DAY' : 'PRESENT'))
+            const isCurrentlyIn = hasPunchIn && !log.punchOut
+            const isCompleted = hasPunchIn && !!log.punchOut
+
+            return (
+              <div
+                key={`mob-${log.employeeId}`}
+                className="att-mobile-card"
+                style={{
+                  border: '1px solid var(--border)',
+                  borderRadius: '12px',
+                  padding: '0.9rem',
+                  backgroundColor: 'var(--bg-main)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '0.65rem',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)', wordBreak: 'break-word' }}>
+                      {log.employeeName}
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.1rem' }}>
+                      {log.employeeId} • {log.department}
+                    </div>
+                  </div>
+                  <span style={{
+                    padding: '4px 10px',
+                    borderRadius: '999px',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    backgroundColor: `${STATUS_COLOR[effectiveStatus] || '#64748b'}22`,
+                    color: STATUS_COLOR[effectiveStatus] || '#64748b',
+                    flexShrink: 0,
+                  }}>
+                    {effectiveStatus === 'LATE' ? '⚠️ LATE' : effectiveStatus}
+                  </span>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem', padding: '0.55rem', borderRadius: '8px', backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)' }}>
+                  <div>
+                    <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Punch In</div>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: isLate ? '#f59e0b' : (hasPunchIn ? 'var(--success)' : 'var(--text-muted)') }}>
+                      {formatTime(log.punchIn)}
+                    </div>
+                    {isLate && computedLateMinutes ? (
+                      <div style={{ fontSize: '0.68rem', color: '#f59e0b', fontWeight: 600 }}>
+                        +{computedLateMinutes >= 60 ? `${Math.floor(computedLateMinutes / 60)}h ${computedLateMinutes % 60}m` : `${computedLateMinutes}m`}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Punch Out</div>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: log.punchOut ? (log.isEarlyOut ? '#f59e0b' : 'var(--text-main)') : 'var(--text-muted)' }}>
+                      {formatTime(log.punchOut)}
+                    </div>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Hours</div>
+                    <div style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                      {formatMinutes(log.totalMinutes)}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <div>{renderPunchModeBadge(hasPunchIn ? log.punchInMode : null, log.employeeId)}</div>
+                  {isPastDate ? (
+                    <span style={{
+                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem',
+                      padding: '0.5rem 0.85rem', minHeight: '48px', borderRadius: '8px',
+                      backgroundColor: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.25)',
+                      color: '#ef4444', fontWeight: 700, fontSize: '0.78rem', flex: '1 1 auto',
+                    }}>
+                      🔒 Past Date (Locked)
+                    </span>
+                  ) : isFutureDate ? (
+                    <span style={{
+                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.35rem',
+                      padding: '0.5rem 0.85rem', minHeight: '48px', borderRadius: '8px',
+                      backgroundColor: 'rgba(100, 116, 139, 0.1)', border: '1px solid rgba(100, 116, 139, 0.25)',
+                      color: 'var(--text-muted)', fontWeight: 600, fontSize: '0.78rem', flex: '1 1 auto',
+                    }}>
+                      ⏳ Future Date
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => openPunchModal(log)}
+                      style={{
+                        padding: '0.55rem 1rem',
+                        minHeight: '48px',
+                        borderRadius: '8px',
+                        border: isCurrentlyIn ? '1px solid #ef4444' : '1px solid #10b981',
+                        backgroundColor: isCurrentlyIn ? 'rgba(239, 68, 68, 0.12)' : isCompleted ? 'rgba(100, 116, 139, 0.12)' : 'rgba(16, 185, 129, 0.12)',
+                        color: isCurrentlyIn ? '#ef4444' : isCompleted ? 'var(--text-main)' : '#10b981',
+                        fontWeight: 700,
+                        fontSize: '0.85rem',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '0.4rem',
+                        flex: '1 1 130px',
+                      }}
+                    >
+                      {isCurrentlyIn ? '🔴 Check-Out' : isCompleted ? '⚡ Punch' : '🟢 Check-In'}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
       </div>
 
       {/* ========================================================================= */}
@@ -1126,7 +1278,7 @@ export default function AttendanceDashboard() {
       {/* One-Tap Punch Interface Modal */}
       {activePunchEmployee && (
         <div
-          className="no-print"
+          className="no-print att-modal-backdrop"
           style={{
             position: 'fixed',
             inset: 0,
@@ -1141,6 +1293,7 @@ export default function AttendanceDashboard() {
           onClick={() => setActivePunchEmployee(null)}
         >
           <div
+            className="att-modal-content"
             style={{
               width: '100%',
               maxWidth: '680px',
@@ -1166,8 +1319,144 @@ export default function AttendanceDashboard() {
         </div>
       )}
 
-      {/* Print CSS Styles */}
+      {/* Responsive & Print CSS Styles */}
       <style jsx global>{`
+        @media screen and (max-width: 767px) {
+          .att-unit-tabs {
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            scrollbar-width: none !important;
+            padding-bottom: 4px !important;
+          }
+          .att-unit-tabs::-webkit-scrollbar {
+            display: none !important;
+          }
+          .att-unit-chip {
+            min-height: 48px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 1rem !important;
+          }
+
+          .att-controls-bar {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.75rem !important;
+          }
+
+          .att-filters-group {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 0.65rem !important;
+            width: 100% !important;
+          }
+
+          .att-filter-item {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 0.3rem !important;
+            min-width: 0 !important;
+            width: 100% !important;
+          }
+
+          .att-filter-date {
+            grid-column: 1 / -1 !important;
+          }
+
+          .att-field-input,
+          .att-field-select {
+            width: 100% !important;
+            min-height: 48px !important;
+            font-size: 16px !important;
+            box-sizing: border-box !important;
+          }
+
+          .att-field-select {
+            padding: 0.55rem 2.1rem 0.55rem 0.65rem !important;
+            text-overflow: ellipsis !important;
+          }
+
+          .att-actions-group {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+            gap: 0.6rem !important;
+            width: 100% !important;
+          }
+
+          .att-search-input {
+            grid-column: 1 / -1 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            min-height: 48px !important;
+            font-size: 16px !important;
+            box-sizing: border-box !important;
+          }
+
+          .att-btn-print,
+          .att-btn-csv {
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 48px !important;
+            padding: 0.6rem 0.6rem !important;
+            font-size: 0.85rem !important;
+            white-space: normal !important;
+            text-align: center !important;
+          }
+
+          .att-btn-restore {
+            grid-column: 1 / -1 !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            min-height: 48px !important;
+            padding: 0.6rem 0.9rem !important;
+            white-space: normal !important;
+          }
+
+          .att-stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 0.65rem !important;
+          }
+
+          .att-stat-card {
+            padding: 0.85rem 0.65rem !important;
+            height: 100% !important;
+            justify-content: center !important;
+          }
+
+          .att-desktop-table {
+            display: none !important;
+          }
+
+          .att-mobile-cards {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0.75rem !important;
+            padding: 0.75rem !important;
+          }
+
+          .att-modal-backdrop {
+            padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left)) !important;
+          }
+
+          .att-modal-content {
+            max-height: 90vh !important;
+            max-height: 90dvh !important;
+            border-radius: 16px !important;
+          }
+        }
+
+        @media screen and (max-width: 359px) {
+          .att-filters-group {
+            grid-template-columns: 1fr !important;
+          }
+          .att-hide-xs {
+            display: none !important;
+          }
+        }
+
         @media screen {
           .print-only,
           .print-only-cell {

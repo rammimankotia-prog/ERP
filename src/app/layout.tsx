@@ -54,9 +54,9 @@ export default function RootLayout({
           <AuthProvider>
             <SidebarProvider>
               <Sidebar />
-              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: '100dvh', height: '100dvh', overflow: 'hidden' }}>
+              <div className="app-shell-main" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
                 <TopNavbar />
-                <div style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column', WebkitOverflowScrolling: 'touch' }}>
+                <div className="app-scroll-region" style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column', WebkitOverflowScrolling: 'touch' }}>
                   {children}
                 </div>
               </div>

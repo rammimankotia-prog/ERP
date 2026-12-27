@@ -78,11 +78,11 @@ export default function TopNavbar() {
             display: 'none', // Overridden by media query to flex
             alignItems: 'center',
             justifyContent: 'center',
-            width: '40px',
-            height: '40px',
-            minWidth: '40px',
-            minHeight: '40px',
-            borderRadius: '9px',
+            width: '48px',
+            height: '48px',
+            minWidth: '48px',
+            minHeight: '48px',
+            borderRadius: '10px',
             border: isLight ? '1px solid #cbd5e1' : '1px solid #334155',
             background: isLight ? '#f8fafc' : 'rgba(255, 255, 255, 0.08)',
             color: isLight ? '#1e293b' : '#f8fafc',
@@ -125,19 +125,22 @@ export default function TopNavbar() {
         </button>
       </div>
 
-      {/* Right side: Controls (Theme Toggle, Fullscreen, User, Logout) */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
+      {/* Right side: Controls (Activate, Theme Toggle, User, Logout) */}
+      <div className="top-navbar-right" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
 
         {/* Live Server Activate Button (for Master Admins) */}
         {isMasterAdmin && (
           <button
             type="button"
+            className="nav-action-btn nav-activate-btn"
             onClick={handleActivateServer}
             disabled={deployState === 'deploying'}
             title="Click to pull latest GitHub code and restart server on grandgodwin.com"
+            aria-label="Activate on Live Server"
             style={{
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'center',
               gap: '0.4rem',
               padding: '0.42rem 0.8rem',
               minHeight: '36px',
@@ -175,8 +178,8 @@ export default function TopNavbar() {
                 ? (deployMsg || 'Failed!')
                 : 'Activate on Live Server'}
             </span>
-            <span className="show-on-mobile" style={{ display: 'none' }}>
-              {deployState === 'deploying' ? 'Syncing...' : deployState === 'success' ? 'Done' : 'Activate'}
+            <span className="show-on-mobile activate-mobile-text" style={{ display: 'none' }}>
+              {deployState === 'deploying' ? 'Syncing' : deployState === 'success' ? 'Done' : 'Activate'}
             </span>
           </button>
         )}
@@ -184,6 +187,7 @@ export default function TopNavbar() {
         {/* Dark Mode / Light Mode Button */}
         <button
           type="button"
+          className="nav-action-btn"
           onClick={toggleTheme}
           title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
           aria-label={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
@@ -224,6 +228,7 @@ export default function TopNavbar() {
           
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <div
+              className="nav-profile-avatar"
               title={`${user?.name || 'Godwin Admin'} (${user?.role || 'Root Admin'})`}
               style={{
                 width: '34px',
@@ -264,6 +269,7 @@ export default function TopNavbar() {
         {/* Logout */}
         <button
           type="button"
+          className="nav-action-btn"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -321,13 +327,61 @@ export default function TopNavbar() {
 
         @media (max-width: 768px) {
           .top-navbar {
-            padding: 0.5rem 0.65rem !important;
+            padding: 0.45rem 0.65rem !important;
+            min-height: 60px !important;
+            height: auto !important;
+            flex-wrap: nowrap !important;
+          }
+          .top-navbar-right {
+            gap: 0.4rem !important;
+          }
+          .nav-action-btn {
+            min-height: 48px !important;
+            min-width: 48px !important;
+            height: 48px !important;
+            padding: 0 0.65rem !important;
+            border-radius: 10px !important;
+          }
+          .nav-profile-avatar {
+            width: 48px !important;
+            height: 48px !important;
+            border-radius: 10px !important;
+            font-size: 0.88rem !important;
           }
           .hide-on-mobile {
             display: none !important;
           }
           .show-on-mobile {
             display: inline !important;
+          }
+        }
+
+        @media (max-width: 390px) {
+          .activate-mobile-text {
+            display: none !important;
+          }
+          .nav-activate-btn {
+            width: 48px !important;
+            padding: 0 !important;
+          }
+        }
+
+        @media (max-width: 320px) {
+          .top-navbar {
+            padding: 0.4rem 0.45rem !important;
+            gap: 0.3rem !important;
+          }
+          .top-navbar-right {
+            gap: 0.3rem !important;
+          }
+          .mobile-hamburger-btn,
+          .nav-action-btn,
+          .nav-profile-avatar {
+            min-width: 42px !important;
+            width: 42px !important;
+            height: 48px !important;
+            min-height: 48px !important;
+            padding: 0 !important;
           }
         }
       `}</style>
