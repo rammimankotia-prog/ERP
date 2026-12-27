@@ -1257,8 +1257,16 @@ export default function KioskPage() {
                 {filteredEmployees.map(emp => {
                   const onShift = emp.checkedIn && !emp.checkedOut;
                   const shiftDone = emp.checkedIn && emp.checkedOut;
-                  const isDeluxe = (emp.branch || '').toLowerCase().includes('deluxe') || (emp.employeeId || '').startsWith('GD-');
-                  const isGrand = (emp.branch || '').toLowerCase().includes('grand godwin') || (emp.employeeId || '').startsWith('GG-') || (!isDeluxe && !emp.branch?.toLowerCase().includes('grill') && !emp.branch?.toLowerCase().includes('brownie'));
+                  const branchLower = (emp.branch || '').toLowerCase();
+                  const empIdUpper = (emp.employeeId || '').toUpperCase();
+                  const isDelishGelato = branchLower.includes('gelato') || empIdUpper.startsWith('DMG-');
+                  const isDelishMama = (!isDelishGelato && branchLower.includes('delish mama')) || empIdUpper.startsWith('DM-');
+                  const isValken = branchLower.includes('valken') || empIdUpper.startsWith('VK-');
+                  const isDeluxe = branchLower.includes('deluxe') || empIdUpper.startsWith('GD-');
+                  const isGrand =
+                    branchLower.includes('grand godwin') ||
+                    empIdUpper.startsWith('GG-') ||
+                    (!isDeluxe && !isDelishMama && !isDelishGelato && !isValken && !branchLower.includes('grill') && !branchLower.includes('brownie'));
 
                   return (
                     <div
@@ -1394,7 +1402,17 @@ export default function KioskPage() {
                               whiteSpace: 'nowrap',
                             }}
                           >
-                            🏨 {isGrand ? 'Grand Godwin' : isDeluxe ? 'Godwin Deluxe' : emp.branch || 'Grand Godwin'}
+                            {isDelishGelato
+                              ? '🍨 Delish Mama Gelato'
+                              : isDelishMama
+                              ? '🍰 Delish Mama'
+                              : isValken
+                              ? '🍽️ Valken'
+                              : isGrand
+                              ? '🏨 Grand Godwin'
+                              : isDeluxe
+                              ? '🏨 Godwin Deluxe'
+                              : `🏨 ${emp.branch || 'Grand Godwin'}`}
                           </span>
 
                           <span
