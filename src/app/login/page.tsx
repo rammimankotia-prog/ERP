@@ -355,7 +355,6 @@ export default function LoginPage() {
     <div
       className="lp-wrap"
       style={{
-        minHeight: '100vh',
         width: '100%',
         maxWidth: '100vw',
         background: 'radial-gradient(ellipse at 50% 0%, #0f1e2e 0%, #070d14 70%)',
@@ -529,11 +528,12 @@ export default function LoginPage() {
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: '#059669',
-                      fontSize: '0.78rem',
+                      color: '#34d399',
+                      fontSize: '0.8rem',
                       fontWeight: 700,
                       cursor: 'pointer',
-                      padding: 0,
+                      padding: '0.35rem 0.25rem',
+                      minHeight: '36px',
                     }}
                   >
                     🔑 Reset Password
@@ -623,7 +623,7 @@ export default function LoginPage() {
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 800, color: '#065f46' }}>
+                  <h3 style={{ margin: 0, fontSize: '0.95rem', fontWeight: 800, color: '#34d399' }}>
                     🔑 Reset Staff Password
                   </h3>
                   <button
@@ -632,10 +632,12 @@ export default function LoginPage() {
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: '#64748b',
-                      fontSize: '0.78rem',
+                      color: '#94a3b8',
+                      fontSize: '0.8rem',
                       fontWeight: 700,
                       cursor: 'pointer',
+                      minHeight: '36px',
+                      padding: '0.25rem 0.5rem',
                     }}
                   >
                     ✕ Close

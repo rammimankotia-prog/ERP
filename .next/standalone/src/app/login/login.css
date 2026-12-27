@@ -12,8 +12,9 @@
   max-width: 100vw;
   background: radial-gradient(ellipse at 50% 0%, #0f1e2e 0%, #070d14 70%) !important;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
   position: relative;
   overflow-x: hidden;
@@ -348,8 +349,8 @@
   justify-content: center;
   flex-shrink: 0;
   touch-action: manipulation;
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 48px;
+  min-height: 48px;
 }
 .lp-eye-btn:hover { color: #94a3b8; }
 
@@ -568,45 +569,57 @@
 /* Responsive Breakpoints */
 @media (max-width: 480px) {
   .lp-wrap {
-    padding: max(1rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+    padding: max(0.85rem, env(safe-area-inset-top)) max(0.65rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(0.65rem, env(safe-area-inset-left));
   }
   .lp-card {
-    padding: 1.35rem 1rem;
+    padding: 1.25rem 0.95rem;
     border-radius: 18px;
+    margin: auto 0;
   }
   .lp-brand {
-    margin-bottom: 1.15rem;
-    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.85rem;
   }
   .lp-title {
-    font-size: 1.38rem;
+    font-size: 1.35rem;
   }
   .lp-mode-btn {
-    padding: 0.6rem 0.45rem;
-    min-height: 50px;
+    padding: 0.65rem 0.5rem;
+    min-height: 52px;
   }
   .lp-mode-title {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
   }
   .lp-mode-hint {
     font-size: 0.62rem;
   }
+  .lp-input-wrap {
+    min-height: 50px;
+  }
+  .lp-submit-btn {
+    min-height: 52px;
+  }
   .lp-admin-link {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    text-align: center;
   }
   .lp-admin-btn {
-    align-self: flex-start;
+    width: 100%;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }
 
 @media (max-width: 360px) {
   .lp-card {
-    padding: 1.15rem 0.85rem;
+    padding: 1.1rem 0.75rem;
     border-radius: 16px;
   }
   .lp-mode-icon {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
   }
   .lp-mode-hint {
     display: none;
@@ -614,11 +627,33 @@
   .lp-mode-btn {
     justify-content: center;
     text-align: center;
+    padding: 0.5rem 0.35rem;
+  }
+  .lp-mode-title {
+    white-space: normal;
+    line-height: 1.15;
+    font-size: 0.75rem;
   }
   .lp-remember-box {
     padding: 0.65rem 0.75rem;
   }
   .lp-remember-badge {
     display: none;
+  }
+}
+
+@media (max-width: 300px) {
+  .lp-wrap {
+    padding: max(0.5rem, env(safe-area-inset-top)) 0.4rem max(1rem, env(safe-area-inset-bottom)) 0.4rem;
+  }
+  .lp-card {
+    padding: 1rem 0.65rem;
+  }
+  .lp-mode-switcher {
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+  .lp-mode-btn {
+    gap: 0.25rem;
   }
 }
