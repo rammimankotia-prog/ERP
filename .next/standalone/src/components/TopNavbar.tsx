@@ -32,7 +32,7 @@ export default function TopNavbar() {
   const handleActivateServer = async () => {
     if (deployState === 'deploying') return;
     const ok = window.confirm(
-      '🚀 Live Server Par Activate Karein?\n\nIsse live server (grandgodwin.com) par latest GitHub code pull hoga, build banega aur PM2 restart hoga bina kisi data loss ke.\n\nKya aap continue karna chahte hain?'
+      '🚀 Activate on Live Server?\n\nThis will pull the latest GitHub code, build the app, and restart PM2 on the live server (grandgodwin.com) without any data loss.\n\nDo you want to continue?'
     );
     if (!ok) return;
 

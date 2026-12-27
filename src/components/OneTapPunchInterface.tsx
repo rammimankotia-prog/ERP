@@ -163,10 +163,10 @@ export default function OneTapPunchInterface({
   // Dynamic Time-of-day greeting (☀️ Good Morning / 🌤️ Good Afternoon / 🌆 Good Evening / 🌙 Good Night)
   const timeGreeting = useMemo(() => {
     const hr = currentTime.getHours();
-    if (hr >= 4 && hr < 12) return { text: 'Good Morning', icon: '☀️', hindi: 'शुभ प्रभात' };
-    if (hr >= 12 && hr < 17) return { text: 'Good Afternoon', icon: '🌤️', hindi: 'शुभ दोपहर' };
-    if (hr >= 17 && hr < 22) return { text: 'Good Evening', icon: '🌆', hindi: 'शुभ संध्या' };
-    return { text: 'Good Night', icon: '🌙', hindi: 'शुभ रात्रि' };
+    if (hr >= 4 && hr < 12) return { text: 'Good Morning', icon: '☀️' };
+    if (hr >= 12 && hr < 17) return { text: 'Good Afternoon', icon: '🌤️' };
+    if (hr >= 17 && hr < 22) return { text: 'Good Evening', icon: '🌆' };
+    return { text: 'Good Night', icon: '🌙' };
   }, [currentTime]);
 
   // Dynamic Live Duty Duration Elapsed Counter (supports cross-midnight ISO timestamps & HH:mm)
@@ -297,12 +297,12 @@ export default function OneTapPunchInterface({
           : punchInMode
           ? `Employee (${punchInMode})`
           : 'Staff / Security';
-        setErrorMsg(`Aapka Punch-In already ${whoIn} dwara ${formatTimeStr(punchInTime)} par record kiya ja chuka hai. Dobara punch nahi lag sakta.`);
+        setErrorMsg(`Your Punch-In has already been recorded by ${whoIn} at ${formatTimeStr(punchInTime)}. Duplicate punch-in is not allowed.`);
         setProcessing(false);
         return;
       }
       if (checkedIn && checkedOut && doubleDutyIn) {
-        setErrorMsg(`Aapki Double Duty ka Punch-In already ${formatTimeStr(doubleDutyIn)} par record ho chuka hai.`);
+        setErrorMsg(`Your Double Duty Punch-In has already been recorded at ${formatTimeStr(doubleDutyIn)}.`);
         setProcessing(false);
         return;
       }
@@ -317,12 +317,12 @@ export default function OneTapPunchInterface({
           : punchOutMode
           ? `Employee (${punchOutMode})`
           : 'Staff / Security';
-        setErrorMsg(`Aapka Check-Out already ${whoOut} dwara ${formatTimeStr(punchOutTime)} par record kiya ja chuka hai.`);
+        setErrorMsg(`Your Check-Out has already been recorded by ${whoOut} at ${formatTimeStr(punchOutTime)}.`);
         setProcessing(false);
         return;
       }
       if (checkedOut && !doubleDutyIn) {
-        setErrorMsg(`Aapka Regular Shift Check-Out already ho chuka hai. Agar double duty karni hai to Double Duty Punch-In karein.`);
+        setErrorMsg(`Your Regular Shift Check-Out is already completed. If you are working a double duty, please use Double Duty Punch-In.`);
         setProcessing(false);
         return;
       }
@@ -449,8 +449,8 @@ export default function OneTapPunchInterface({
         : `${lateMins}m`;
       const scheduledStr = data.scheduledTime || employee.morningTime || 'scheduled time';
 
-      const lateNoticeHindi = isLatePunch
-        ? (data.lateNotice || `Aaj aap apne scheduled time (${scheduledStr}) se ${lateDuration} late hain.`)
+      const lateNoticeMsg = isLatePunch
+        ? (data.lateNotice || `You are ${lateDuration} late compared to your scheduled time (${scheduledStr}).`)
         : null;
 
       const geoNote = punchMode === 'MOBILE_GEOFENCE' ? ` [📍 GPS Verified: ${data.record?.punchInCoordinates?.distanceMeters ?? 0}m]` : '';
@@ -465,7 +465,7 @@ export default function OneTapPunchInterface({
           setCheckedIn(true);
           setPunchInTime(serverPunchInIso || new Date().toISOString());
           setPunchInMode(effectivePunchedBy);
-          setPunchLateNotice(lateNoticeHindi);
+          setPunchLateNotice(lateNoticeMsg);
           if (isLatePunch) {
             setPunchSuccess(`Check-In Recorded at ${timeFormatted} • ⚠️ Marked Late${geoNote}`);
           } else {
@@ -486,11 +486,11 @@ export default function OneTapPunchInterface({
             ? `${Math.floor(earlyMins / 60)}h ${earlyMins % 60}m`
             : `${earlyMins}m`;
           const scheduledOutStr = data.scheduledOutTime || employee.eveningTime || '18:00';
-          const earlyNoticeHindi = isEarly
-            ? (data.earlyNotice || `Aaj aap apne scheduled departure time (${scheduledOutStr}) se ${earlyDuration} pehle checkout kar rahe hain.`)
+          const earlyNoticeMsg = isEarly
+            ? (data.earlyNotice || `You are checking out ${earlyDuration} earlier than your scheduled departure time (${scheduledOutStr}).`)
             : null;
 
-          setPunchLateNotice(earlyNoticeHindi);
+          setPunchLateNotice(earlyNoticeMsg);
           if (isEarly) {
             setPunchSuccess(`Check-Out Recorded at ${timeFormatted} • ⚠️ Early Departure${geoNote}`);
           } else {
@@ -812,7 +812,7 @@ export default function OneTapPunchInterface({
               }}
             >
               <span>{timeGreeting.icon}</span>
-              <span>{timeGreeting.text} ({timeGreeting.hindi})</span>
+              <span>{timeGreeting.text}</span>
             </div>
           ) : (
             <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
@@ -1075,7 +1075,7 @@ export default function OneTapPunchInterface({
               }}
             >
               <span>🛡️</span>
-              <span>Security Guard dwara Check-In record hua hai. Shift complete hone par Check-Out karein.</span>
+              <span>Check-In recorded by Security Guard. Please Check-Out once your shift is complete.</span>
             </div>
           )}
         </div>

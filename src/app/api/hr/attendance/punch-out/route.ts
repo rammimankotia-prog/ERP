@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     })
 
     if (!existing?.punchIn) {
-      return NextResponse.json({ error: 'No punch-in record found for today. Pehle Punch-In hona zaroori hai.' }, { status: 404 })
+      return NextResponse.json({ error: 'No punch-in record found for today. Please Punch-In first.' }, { status: 404 })
     }
     if (existing.punchOut) {
       let outTimeStr = ''
@@ -74,8 +74,8 @@ export async function POST(req: NextRequest) {
       const rawMode = String(existing.punchOutMode || '')
       const who = (rawMode === 'SECURITY' || rawMode === 'KIOSK') ? 'Security Guard' : rawMode === 'ADMIN' ? 'Admin' : 'Staff / Security'
       return NextResponse.json({
-        error: `Aapka Check-Out already ${who} dwara ${outTimeStr} par record kiya ja chuka hai. Dobara check-out nahi kiya ja sakta.`,
-        message: `Aapka Check-Out already ${who} dwara ${outTimeStr} par record kiya ja chuka hai. Dobara check-out nahi kiya ja sakta.`,
+        error: `Your Check-Out has already been recorded by ${who} at ${outTimeStr}. Duplicate check-out is not allowed.`,
+        message: `Your Check-Out has already been recorded by ${who} at ${outTimeStr}. Duplicate check-out is not allowed.`,
         alreadyPunched: true,
         alreadyPunchedOut: true,
         whoPunched: who,

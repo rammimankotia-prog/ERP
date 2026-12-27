@@ -548,7 +548,7 @@ export async function POST(req: NextRequest) {
           // Check if Double Duty is already completed
           if (existRec.doubleDutyIn && existRec.doubleDutyOut) {
             return NextResponse.json({
-              error: `Aapka aaj ka Regular Shift (${whoIn} dwara ${formattedInTime}) aur Double Duty dono already complete ho chuka hai. Dobara punch nahi lag sakta.`,
+              error: `Both your Regular Shift (${whoIn} at ${formattedInTime}) and Double Duty are already completed for today. Duplicate punch-in is not allowed.`,
               alreadyPunched: true,
               alreadyPunchedIn: true,
               alreadyPunchedOut: true,
@@ -559,7 +559,7 @@ export async function POST(req: NextRequest) {
           // Check if Double Duty is already active (awaiting checkout)
           if (existRec.doubleDutyIn && !existRec.doubleDutyOut) {
             return NextResponse.json({
-              error: `Aapki Double Duty ka Punch-In already record ho chuka hai. Duty complete hone par Check-Out karein.`,
+              error: `Your Double Duty Punch-In has already been recorded. Please Check-Out once your duty is complete.`,
               alreadyPunched: true,
               record: existRec
             }, { status: 400 })
@@ -649,7 +649,7 @@ export async function POST(req: NextRequest) {
         }
 
         return NextResponse.json({
-          error: `Aapka Punch-In already ${whoIn} dwara ${formattedInTime} par record kiya ja chuka hai. Shift complete hone par Check-Out karein.`,
+          error: `Your Punch-In has already been recorded by ${whoIn} at ${formattedInTime}. Please Check-Out once your shift is complete.`,
           alreadyPunched: true,
           alreadyPunchedIn: true,
           whoPunched: whoIn,
@@ -714,8 +714,8 @@ export async function POST(req: NextRequest) {
       const attendanceStatus = isLate ? 'LATE' : 'PRESENT'
 
       const formattedLate = formatDurationHoursMinutes(lateMinutes)
-      const lateNoticeHindi = isLate
-        ? `Aaj aap apne scheduled time (${shiftStartTime}) se ${formattedLate} late hain.`
+      const lateNoticeMsg = isLate
+        ? `You are ${formattedLate} late compared to your scheduled time (${shiftStartTime}).`
         : null
 
       const newRecord = {
@@ -770,15 +770,15 @@ export async function POST(req: NextRequest) {
         lateMinutes: isLate ? lateMinutes : 0,
         scheduledTime: shiftStartTime,
         shiftName: activeShiftName,
-        lateNotice: lateNoticeHindi,
+        lateNotice: lateNoticeMsg,
         message: attendanceStatus === 'LATE' 
-          ? `Punch-In Recorded (Marked Late: Aaj aap apne scheduled time ${shiftStartTime} se ${formattedLate} late hain) [${activeShiftName}]`
+          ? `Punch-In Recorded (Marked Late: You are ${formattedLate} late compared to scheduled time ${shiftStartTime}) [${activeShiftName}]`
           : `Punch-In Recorded (On-Time / Present) [${activeShiftName}]`
       })
 
     } else if (action === 'OUT') {
       if (existingIndex === -1 || !allAttendance[existingIndex].punchIn) {
-        return NextResponse.json({ error: 'No punch-in found for today. Pehle Punch-In hona zaroori hai.' }, { status: 400 })
+        return NextResponse.json({ error: 'No punch-in found for today. Please Punch-In first.' }, { status: 400 })
       }
       if (allAttendance[existingIndex].punchOut) {
         const existRec = allAttendance[existingIndex]
@@ -861,7 +861,7 @@ export async function POST(req: NextRequest) {
 
         if (existRec.doubleDutyIn && existRec.doubleDutyOut) {
           return NextResponse.json({
-            error: `Aapka Regular Check-Out (${whoOut} dwara ${formattedOutTime}) aur Double Duty Check-Out dono already complete ho chuka hai. Dobara check-out nahi kiya ja sakta.`,
+            error: `Both your Regular Check-Out (${whoOut} at ${formattedOutTime}) and Double Duty Check-Out are already completed. Duplicate check-out is not allowed.`,
             alreadyPunched: true,
             alreadyPunchedOut: true,
             whoPunched: whoOut,
@@ -871,7 +871,7 @@ export async function POST(req: NextRequest) {
         }
 
         return NextResponse.json({
-          error: `Aapka Check-Out already ${whoOut} dwara ${formattedOutTime} par record kiya ja chuka hai. Dobara check-out nahi kiya ja sakta.`,
+          error: `Your Check-Out has already been recorded by ${whoOut} at ${formattedOutTime}. Duplicate check-out is not allowed.`,
           alreadyPunched: true,
           alreadyPunchedOut: true,
           whoPunched: whoOut,
@@ -968,8 +968,8 @@ export async function POST(req: NextRequest) {
       const hoursWorked = Math.floor(totalMinutes / 60)
       const minsWorked = totalMinutes % 60
       const earlyDurationText = isEarlyOut ? formatDurationHoursMinutes(earlyOutMinutes) : ''
-      const earlyNoticeHindi = isEarlyOut
-        ? `Aaj aap apne scheduled departure time (${shiftEndTime}) se ${earlyDurationText} pehle checkout kar rahe hain.`
+      const earlyNoticeMsg = isEarlyOut
+        ? `You are checking out ${earlyDurationText} earlier than your scheduled departure time (${shiftEndTime}).`
         : null
 
       return NextResponse.json({
@@ -981,9 +981,9 @@ export async function POST(req: NextRequest) {
         isEarlyOut,
         earlyOutMinutes: isEarlyOut ? earlyOutMinutes : 0,
         scheduledOutTime: shiftEndTime,
-        earlyNotice: earlyNoticeHindi,
+        earlyNotice: earlyNoticeMsg,
         message: isEarlyOut
-          ? `Punch-Out Recorded: Aaj aap apne scheduled departure time (${shiftEndTime}) se ${earlyDurationText} pehle checkout kar rahe hain.`
+          ? `Punch-Out Recorded: You are checking out ${earlyDurationText} earlier than your scheduled departure time (${shiftEndTime}).`
           : `Punch-Out Recorded (${hoursWorked}h ${minsWorked}m worked)`
       })
     }

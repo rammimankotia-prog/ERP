@@ -1349,7 +1349,7 @@ export default function AddEmployeeForm({
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem', flexWrap: 'wrap', gap: '0.5rem' }}>
             <div>
               <label style={{ display: 'block', fontWeight: 700, fontSize: '0.92rem', color: 'var(--text-main)', margin: 0 }}>
-                🏖️ Weekly Off Days (साप्ताहिक अवकाश)
+                🏖️ Weekly Off Days
               </label>
               <p style={{ margin: '0.2rem 0 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                 Sunday is selected by default. Tick additional or alternate days off if this employee has other weekly off days. Roster will follow this schedule.
@@ -1532,7 +1532,7 @@ export default function AddEmployeeForm({
           >
             <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#8b5cf6', marginBottom: '0.35rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
               <span>⚙️</span>
-              <span>Dual Shift Rotational Timings (दोनों शिफ्ट का समय सेट करें)</span>
+              <span>Dual Shift Rotational Timings</span>
             </div>
             <p style={{ margin: '0 0 1rem 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
               Set customized working hours for both shifts. When rotated in the duty roster, the security kiosk will automatically adjust reporting times and notify guards.
@@ -1549,7 +1549,7 @@ export default function AddEmployeeForm({
                 }}
               >
                 <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#10b981', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <span>☀️ Day Shift (दिन की शिफ्ट)</span>
+                  <span>☀️ Day Shift</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
                   <div>
@@ -1592,7 +1592,7 @@ export default function AddEmployeeForm({
                 }}
               >
                 <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#8b5cf6', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                  <span>🌙 Night Shift (रात की शिफ्ट)</span>
+                  <span>🌙 Night Shift</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
                   <div>
@@ -1642,7 +1642,7 @@ export default function AddEmployeeForm({
             >
               <span>🔔</span>
               <span>
-                <strong>Kiosk Instruction:</strong> Duty roster mein swap karte hi security kiosk par automated instruction dispatch hogi aur arrival time updated show hoga.
+                <strong>Kiosk Instruction:</strong> When swapped in the duty roster, an automated instruction will be dispatched to the security kiosk and the arrival time will update automatically.
               </span>
             </div>
           </div>

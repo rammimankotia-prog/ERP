@@ -82,8 +82,8 @@ export async function POST(req: NextRequest) {
       const rawMode = String(existing.punchInMode || '')
       const who = (rawMode === 'SECURITY' || rawMode === 'KIOSK') ? 'Security Guard' : rawMode === 'ADMIN' ? 'Admin' : 'Staff / Security'
       return NextResponse.json({
-        error: `Aapka Punch-In already ${who} dwara ${inTimeStr} par record kiya ja chuka hai. Dobara punch nahi lag sakta.`,
-        message: `Aapka Punch-In already ${who} dwara ${inTimeStr} par record kiya ja chuka hai. Dobara punch nahi lag sakta.`,
+        error: `Your Punch-In has already been recorded by ${who} at ${inTimeStr}. Duplicate punch-in is not allowed.`,
+        message: `Your Punch-In has already been recorded by ${who} at ${inTimeStr}. Duplicate punch-in is not allowed.`,
         alreadyPunched: true,
         alreadyPunchedIn: true,
         whoPunched: who,
