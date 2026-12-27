@@ -183,6 +183,9 @@ export default function AddEmployeeForm({
 
     } catch (err: any) {
       setError(err.message || 'Failed to create employee record')
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
     } finally {
       setLoading(false)
     }
@@ -193,6 +196,7 @@ export default function AddEmployeeForm({
       {/* Onboarding Success Modal */}
       {createdResult && (
         <div
+          className="add-emp-modal-backdrop"
           style={{
             position: 'fixed',
             inset: 0,
@@ -206,13 +210,15 @@ export default function AddEmployeeForm({
           }}
         >
           <div
+            className="add-emp-modal-card"
             style={{
               backgroundColor: 'var(--bg-card)',
               border: '1px solid var(--border)',
-              borderRadius: '16px',
+              borderRadius: '18px',
               maxWidth: '560px',
               width: '100%',
-              padding: '2rem',
+              overflowY: 'auto',
+              padding: 'clamp(1.1rem, 3vw, 2rem)',
               boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
               animation: 'fadeIn 0.25s ease-out',
             }}
@@ -382,7 +388,7 @@ export default function AddEmployeeForm({
                 📋 {copied ? 'Credentials Copied to Clipboard!' : 'Copy All Credentials'}
               </button>
 
-              <div style={{ display: 'flex', gap: '0.75rem' }}>
+              <div className="add-emp-modal-actions" style={{ display: 'flex', gap: '0.75rem' }}>
                 <button
                   type="button"
                   onClick={() => {
@@ -429,7 +435,7 @@ export default function AddEmployeeForm({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+      <form onSubmit={handleSubmit} className="add-emp-form" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         {/* Error Alert */}
         {error && (
           <div
@@ -1668,12 +1674,13 @@ export default function AddEmployeeForm({
       </div>
 
       {/* Action Buttons */}
-      <div className="form-actions-bar">
+      <div className="form-actions-bar add-emp-actions-bar">
         <Link
           href="/hr/employees"
+          className="add-emp-cancel-btn"
           style={{
             padding: '0.75rem 1.5rem',
-            borderRadius: '8px',
+            borderRadius: '10px',
             border: '1px solid var(--border)',
             backgroundColor: 'var(--bg-card)',
             color: 'var(--text-main)',
@@ -1681,6 +1688,10 @@ export default function AddEmployeeForm({
             fontSize: '0.92rem',
             textDecoration: 'none',
             textAlign: 'center',
+            minHeight: '48px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           Cancel
@@ -1688,20 +1699,23 @@ export default function AddEmployeeForm({
         <button
           type="submit"
           disabled={loading}
+          className="add-emp-submit-btn"
           style={{
             padding: '0.75rem 2rem',
-            borderRadius: '8px',
+            borderRadius: '10px',
             border: 'none',
-            backgroundColor: 'var(--primary)',
+            background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
             color: '#ffffff',
-            fontWeight: 600,
+            fontWeight: 700,
             fontSize: '0.95rem',
             cursor: loading ? 'not-allowed' : 'pointer',
-            boxShadow: '0 4px 14px rgba(37, 99, 235, 0.3)',
+            boxShadow: '0 4px 14px rgba(37, 99, 235, 0.35)',
             opacity: loading ? 0.7 : 1,
             display: 'inline-flex',
             alignItems: 'center',
+            justifyContent: 'center',
             gap: '0.5rem',
+            minHeight: '48px',
           }}
         >
           {loading ? (
@@ -1724,12 +1738,51 @@ export default function AddEmployeeForm({
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
-              Save & Register Employee
+              Save &amp; Register Employee
             </>
           )}
         </button>
       </div>
     </form>
+
+    <style jsx global>{`
+      .add-emp-modal-card {
+        max-height: 90vh;
+        max-height: 90dvh;
+      }
+      .add-emp-form .form-input {
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .add-emp-form .form-input:focus {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 3px var(--ring) !important;
+      }
+      @media (max-width: 767px) {
+        .add-emp-modal-card {
+        max-height: 90vh;
+        max-height: 90dvh;
+      }
+      .add-emp-form .form-input {
+          min-height: 48px !important;
+          height: auto !important;
+          padding-top: 0.65rem !important;
+          padding-bottom: 0.65rem !important;
+          font-size: 16px !important;
+        }
+        .add-emp-form select.form-input {
+          padding-right: 2.5rem !important;
+        }
+        .add-emp-modal-backdrop {
+          padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left)) !important;
+        }
+        .add-emp-modal-actions {
+          flex-direction: column !important;
+        }
+        .add-emp-modal-actions button {
+          min-height: 48px !important;
+        }
+      }
+    `}</style>
     </>
   )
 }
