@@ -678,7 +678,9 @@ export default function UsersManagementPage() {
           ) : filteredUsers.length === 0 ? (
             <div style={{ padding: '3rem', textAlign: 'center', color: isLight ? '#64748b' : '#94a3b8' }}>No users found.</div>
           ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <>
+            <div className="desktop-only-table" style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: isLight ? '#f8fafc' : '#0f172a', borderBottom: `1px solid ${isLight ? '#e2e8f0' : '#334155'}` }}>
                   {['User', 'Role', 'Status', 'Created', 'Modules', 'Actions'].map(h => (
@@ -806,20 +808,103 @@ export default function UsersManagementPage() {
                   );
                 })}
               </tbody>
-            </table>
+              </table>
+            </div>
+
+            {/* Mobile Card List (< 768px) */}
+            <div className="mobile-only-cards" style={{ padding: '0.75rem' }}>
+              {filteredUsers.map((u) => {
+                const badge = getRoleBadgeStyle(u.role, isLight);
+                const isMaster = u.id === 'admin-001' || u.role === 'Master Admin';
+                const permCount = u.permissions ? countPermissions(u.permissions) : 0;
+                const terminals = getTerminalLabelsForUser(u);
+                return (
+                  <div key={u.id} style={{
+                    border: `1px solid ${isLight ? '#e2e8f0' : '#334155'}`,
+                    borderRadius: '12px',
+                    padding: '0.9rem',
+                    background: isLight ? '#f8fafc' : '#0f172a',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.65rem',
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, color: isLight ? '#1e293b' : '#f1f5f9', fontSize: '0.95rem' }}>{u.name}</div>
+                        <div style={{ fontSize: '0.76rem', color: isLight ? '#64748b' : '#94a3b8', wordBreak: 'break-all' }}>{u.email}</div>
+                        <div style={{ fontSize: '0.72rem', color: isLight ? '#2563eb' : '#93c5fd', fontWeight: 700, marginTop: '2px' }}>ID: {u.id}</div>
+                      </div>
+                      <span style={{
+                        padding: '3px 10px', borderRadius: 999, fontSize: '0.72rem', fontWeight: 700, flexShrink: 0,
+                        background: u.status === 'Active' ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)',
+                        color: u.status === 'Active' ? '#10b981' : '#ef4444',
+                      }}>
+                        {u.status}
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
+                      <span style={{ padding: '3px 10px', borderRadius: 999, fontSize: '0.72rem', fontWeight: 700, background: badge.bg, color: badge.color }}>
+                        {u.role}
+                      </span>
+                      {terminals.map(lbl => (
+                        <span key={lbl} style={{
+                          padding: '2px 8px', borderRadius: 6, fontSize: '0.7rem', fontWeight: 700,
+                          background: isLight ? '#eff6ff' : 'rgba(59,130,246,0.15)',
+                          color: isLight ? '#1d4ed8' : '#93c5fd',
+                          border: `1px solid ${isLight ? '#bfdbfe' : 'rgba(59,130,246,0.3)'}`,
+                        }}>{lbl}</span>
+                      ))}
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', color: isLight ? '#64748b' : '#94a3b8' }}>
+                      <span>Created: {u.createdAt ? (u.createdAt.includes('T') ? u.createdAt.split('T')[0] : u.createdAt) : '—'}</span>
+                      <span>{isMaster ? 'All Access ✓' : `${permCount} permission${permCount !== 1 ? 's' : ''}`}</span>
+                    </div>
+
+                    {isMasterAdmin && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.15rem' }}>
+                        <button onClick={() => openEdit(u)} style={{
+                          flex: '1 1 80px', minHeight: '48px', borderRadius: 8, border: `1.5px solid ${isLight ? '#e2e8f0' : '#334155'}`,
+                          background: 'transparent', color: isLight ? '#2563eb' : '#93c5fd', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 600,
+                        }}>Edit</button>
+                        {!isMaster && (
+                          <button onClick={() => handleToggleUserStatus(u)} style={{
+                            flex: '1 1 110px', minHeight: '48px', borderRadius: 8,
+                            border: u.status === 'Active' ? '1.5px solid rgba(245,158,11,0.4)' : '1.5px solid rgba(16,185,129,0.4)',
+                            background: u.status === 'Active' ? 'rgba(245,158,11,0.08)' : 'rgba(16,185,129,0.08)',
+                            color: u.status === 'Active' ? '#d97706' : '#10b981',
+                            cursor: 'pointer', fontSize: '0.82rem', fontWeight: 700,
+                          }}>
+                            {u.status === 'Active' ? '⏸ Deactivate' : '▶ Activate'}
+                          </button>
+                        )}
+                        {!isMaster && (
+                          <button onClick={() => handleDelete(u)} style={{
+                            flex: '1 1 80px', minHeight: '48px', borderRadius: 8, border: '1.5px solid rgba(239,68,68,0.3)',
+                            background: 'rgba(239,68,68,0.05)', color: '#ef4444', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 600,
+                          }}>Delete</button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            </>
           )}
         </div>
 
         {/* Add/Edit Modal */}
         {showModal && (
-          <div style={{
+          <div className="mobile-modal-overlay" style={{
             position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', zIndex: 1000,
             display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem',
             backdropFilter: 'blur(4px)',
           }} onClick={e => { if (e.target === e.currentTarget) setShowModal(false); }}>
-            <div style={{
+            <div className="mobile-modal-dialog" style={{
               ...card, width: '100%', maxWidth: 700, maxHeight: '90vh', overflowY: 'auto',
-              padding: '2rem', boxShadow: '0 25px 60px rgba(0,0,0,0.35)',
+              padding: 'clamp(1rem, 3vw, 2rem)', boxShadow: '0 25px 60px rgba(0,0,0,0.35)',
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
                 <h2 style={{ margin: 0, fontWeight: 800, fontSize: '1.25rem', color: isLight ? '#1e293b' : '#f1f5f9' }}>
@@ -830,7 +915,7 @@ export default function UsersManagementPage() {
 
               <form onSubmit={handleSubmit}>
                 {/* Basic Info */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                <div className="responsive-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
                   <div>
                     <label style={{ fontSize: '0.8rem', fontWeight: 600, color: isLight ? '#374151' : '#94a3b8', display: 'block', marginBottom: 5 }}>User ID / Code</label>
                     <input

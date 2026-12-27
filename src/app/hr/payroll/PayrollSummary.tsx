@@ -899,7 +899,7 @@ export default function PayrollSummary() {
           </div>
         </div>
 
-        <div className="table-scroll-container">
+        <div className="table-scroll-container desktop-only-table">
           <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '980px' }}>
             <thead style={{ backgroundColor: 'var(--bg-main)' }}>
               <tr>
@@ -1156,6 +1156,81 @@ export default function PayrollSummary() {
             )}
           </table>
         </div>
+
+        {/* Mobile Card List (< 768px) */}
+        <div className="mobile-only-cards" style={{ padding: '0.75rem' }}>
+          {loading ? (
+            <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+              ⏳ Calculating payroll records...
+            </div>
+          ) : filteredRecords.length === 0 ? (
+            <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+              No employees match the active report filter (<strong>{reportFilter}</strong>).
+              <div style={{ marginTop: '0.75rem' }}>
+                <button onClick={() => setReportFilter('ALL')} className="btn btn-outline" style={{ minHeight: '48px' }}>
+                  Reset Filter
+                </button>
+              </div>
+            </div>
+          ) : filteredRecords.map((r) => (
+            <div key={r.employeeId} style={{ border: '1px solid var(--border)', borderRadius: '12px', padding: '0.9rem', background: 'var(--bg-main)', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '0.95rem' }}>{r.employeeName}</div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{r.employeeId} • {r.designation}</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    {r.branchPrefix === 'GD' ? 'Godwin Deluxe (GD)' : 'Grand Godwin (GG)'} • {r.department}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>NET PAYABLE</div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#10b981' }}>{formatCurrency(r.netSalary)}</div>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.45rem 0.75rem', fontSize: '0.8rem', borderTop: '1px solid var(--border)', paddingTop: '0.55rem' }}>
+                <div><span style={{ color: 'var(--text-muted)' }}>Base:</span> <strong>{formatCurrency(r.baseSalary)}</strong></div>
+                <div><span style={{ color: 'var(--text-muted)' }}>Work:</span> <strong>{formatMinutes(r.totalMinutes)}</strong></div>
+                <div>
+                  <span style={{ color: 'var(--text-muted)' }}>Att:</span>{' '}
+                  <strong style={{ color: 'var(--success)' }}>P:{r.presentDays}</strong>{' '}
+                  <strong style={{ color: r.absentDays > 0 ? 'var(--error)' : 'var(--text-muted)' }}>A:{r.absentDays}</strong>{' '}
+                  <strong style={{ color: '#60a5fa' }}>L:{r.leaveDays}</strong>
+                </div>
+                <div><span style={{ color: 'var(--text-muted)' }}>Payable:</span> <strong>{r.payableDays}d</strong></div>
+                <div><span style={{ color: 'var(--text-muted)' }}>OT:</span> <strong style={{ color: '#3b82f6' }}>{r.overtimeAmount > 0 ? `+${formatCurrency(r.overtimeAmount)}` : '—'}</strong></div>
+                <div><span style={{ color: 'var(--text-muted)' }}>LOP:</span> <strong style={{ color: r.deductions > 0 ? 'var(--error)' : 'var(--text-muted)' }}>{r.deductions > 0 ? `-${formatCurrency(r.deductions)}` : '₹0'}</strong></div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', marginTop: '0.2rem' }}>
+                <button
+                  type="button"
+                  onClick={() => handleToggleStatus(r.employeeId)}
+                  style={{
+                    minHeight: '48px',
+                    borderRadius: '8px',
+                    fontSize: '0.8rem',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                    border: 'none',
+                    background: r.paymentStatus === 'PAID' ? 'rgba(16, 185, 129, 0.2)' : r.paymentStatus === 'PROCESSED' ? 'rgba(59, 130, 246, 0.2)' : 'rgba(245, 158, 11, 0.2)',
+                    color: r.paymentStatus === 'PAID' ? '#10b981' : r.paymentStatus === 'PROCESSED' ? '#60a5fa' : '#fbbf24',
+                  }}
+                >
+                  {r.paymentStatus === 'PAID' ? '✓ PAID' : r.paymentStatus === 'PROCESSED' ? '⚡ PROCESSED' : '⏳ PENDING'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPayslip(r)}
+                  className="btn btn-outline"
+                  style={{ minHeight: '48px', fontSize: '0.82rem', fontWeight: 700 }}
+                >
+                  📄 Payslip
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* On-Screen Report Preview Card */}
@@ -1193,7 +1268,7 @@ export default function PayrollSummary() {
 
       {/* PAYSLIP MODAL DIALOG */}
       {selectedPayslip && (
-        <div className="no-print" style={{
+        <div className="no-print mobile-modal-overlay" style={{
           position: 'fixed',
           top: 0,
           left: 0,
@@ -1207,7 +1282,7 @@ export default function PayrollSummary() {
           zIndex: 9999,
           padding: '1rem'
         }}>
-          <div style={{
+          <div className="mobile-modal-dialog" style={{
             background: '#0f172a',
             border: '1px solid rgba(59, 130, 246, 0.4)',
             borderRadius: 'var(--radius-md)',
@@ -1215,7 +1290,7 @@ export default function PayrollSummary() {
             width: '100%',
             maxHeight: '90vh',
             overflowY: 'auto',
-            padding: '2rem',
+            padding: 'clamp(1rem, 3vw, 2rem)',
             boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8)',
             position: 'relative'
           }}>

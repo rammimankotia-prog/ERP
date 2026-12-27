@@ -53,7 +53,7 @@ export default function OperationsPage() {
         </div>
       </header>
 
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '1.5rem' }}>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: '1.5rem' }}>
         {loading ? (
           <p>Loading tours...</p>
         ) : tours.length === 0 ? (

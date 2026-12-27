@@ -571,6 +571,107 @@ select {
   }
 }
 
+@media (max-width: 300px) {
+  .main-content,
+  .page-container {
+    padding: 0.5rem 0.45rem !important;
+  }
+  .card {
+    padding: 0.75rem 0.6rem !important;
+  }
+  .kpi-banner-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ===== REUSABLE MOBILE RESPONSIVE UTILITIES ===== */
+.mobile-only-cards {
+  display: none;
+}
+
+.mobile-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.mobile-modal-dialog {
+  width: 100%;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sticky-report-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+.sticky-report-table th:first-child,
+.sticky-report-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--bg-card);
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
+}
+
+.sticky-report-table thead th:first-child {
+  z-index: 3;
+  background: var(--bg-main);
+}
+
+@media (max-width: 1024px) {
+  .sidebar nav button,
+  .sidebar nav a {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 767px) {
+  .desktop-only-table {
+    display: none !important;
+  }
+  .mobile-only-cards {
+    display: flex !important;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .mobile-scroll-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .mobile-scroll-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .mobile-scroll-tabs > * {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    min-height: 48px !important;
+  }
+  .mobile-modal-overlay {
+    padding: 0.65rem;
+    padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+  }
+  .mobile-modal-dialog {
+    max-width: 100% !important;
+    max-height: calc(100dvh - 1.3rem) !important;
+  }
+}
+
 /* ===== SAFE AREA (iPhone notch / home indicator) ===== */
 @supports (padding: max(0px)) {
   .top-navbar {

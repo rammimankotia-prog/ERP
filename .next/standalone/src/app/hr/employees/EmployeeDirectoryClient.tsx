@@ -1286,9 +1286,12 @@ export default function EmployeeDirectoryClient({ initialEmployees, branches, de
             </Link>
           )}
         </div>
-      ) : viewMode === 'table' ? (
-        /* TABLE VIEW */
+      ) : (
+        <>
+          {viewMode === 'table' && (
+        /* TABLE VIEW (Desktop >= 768px) */
         <div
+          className="desktop-only-table"
           style={{
             backgroundColor: 'var(--bg-card)',
             border: '1px solid var(--border)',
@@ -1629,9 +1632,11 @@ export default function EmployeeDirectoryClient({ initialEmployees, branches, de
             </table>
           </div>
         </div>
-      ) : (
-        /* CARDS GRID VIEW */
+          )}
+
+        {/* CARDS GRID VIEW (Always visible on mobile < 768px, or on desktop when Cards selected) */}
         <div
+          className={viewMode === 'table' ? 'mobile-only-cards emp-cards-grid' : 'emp-cards-grid'}
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
@@ -1813,6 +1818,7 @@ export default function EmployeeDirectoryClient({ initialEmployees, branches, de
             )
           })}
         </div>
+        </>
       )}
 
       {/* Quick Edit Modal */}
@@ -2123,6 +2129,20 @@ export default function EmployeeDirectoryClient({ initialEmployees, branches, de
           </div>
         </div>
       )}
+
+      <style jsx global>{`
+        @media (max-width: 767px) {
+          .emp-cards-grid {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            gap: 0.85rem !important;
+          }
+          .emp-cards-grid button,
+          .emp-cards-grid a {
+            min-height: 44px;
+          }
+        }
+      `}</style>
     </div>
   )
 }

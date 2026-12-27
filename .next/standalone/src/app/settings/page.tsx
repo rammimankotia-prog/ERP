@@ -313,10 +313,10 @@ export default function SettingsPage() {
         </div>
       </header>
 
-      <div className="grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', gap: '3rem' }}>
+      <div className="grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))', gap: 'clamp(1rem, 3vw, 3rem)' }}>
         
         {/* Location & Geofencing (Primary - Top Section) */}
-        <section className="card" style={{ gridColumn: '1 / -1', background: theme === 'light' ? 'white' : '#0f172a', padding: '2.5rem', borderRadius: '2rem', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.05)', border: theme === 'light' ? '2px solid #10b981' : '2px solid #059669' }}>
+        <section className="card" style={{ gridColumn: '1 / -1', background: theme === 'light' ? 'white' : '#0f172a', padding: 'clamp(1rem, 3vw, 2.5rem)', borderRadius: '2rem', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.05)', border: theme === 'light' ? '2px solid #10b981' : '2px solid #059669' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               <div style={{ width: '52px', height: '52px', background: theme === 'light' ? '#ecfdf5' : 'rgba(16, 185, 129, 0.15)', borderRadius: '14px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.75rem', border: '1px solid rgba(16, 185, 129, 0.3)' }}>📍</div>

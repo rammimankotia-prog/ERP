@@ -508,7 +508,7 @@ export default function AttendanceReports() {
           <p style={{ margin: '0.35rem 0 0', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
             Track employee-wise attendance, late arrivals, early exits, paid vs unpaid leaves across all units.
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginTop: '0.75rem' }}>
+          <div className="mobile-scroll-tabs" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginTop: '0.75rem' }}>
             {[
               { id: 'ALL', label: 'All Units' },
               { id: 'godwin', label: 'Godwin' },
@@ -545,12 +545,14 @@ export default function AttendanceReports() {
 
         {/* Mode Selector Tabs */}
         <div
+          className="mobile-scroll-tabs"
           style={{
             display: 'inline-flex',
             backgroundColor: 'var(--bg-main)',
             padding: '4px',
             borderRadius: '10px',
-            border: '1px solid var(--border)'
+            border: '1px solid var(--border)',
+            maxWidth: '100%'
           }}
         >
           <button
@@ -1257,8 +1259,8 @@ export default function AttendanceReports() {
 
         {/* TAB 1: EMPLOYEE SUMMARY MATRIX */}
         {!loading && viewTab === 'SUMMARY' && (
-          <div className="table-scroll-container">
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem', minWidth: '950px' }}>
+          <div className="table-scroll-container sticky-report-table-wrap">
+            <table className="sticky-report-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem', minWidth: '950px' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--bg-main)', borderBottom: '1px solid var(--border)' }}>
                   <th style={{ padding: '0.85rem 1rem', textAlign: 'left', fontWeight: 600, color: 'var(--text-muted)', fontSize: '0.75rem', textTransform: 'uppercase' }}>Employee</th>
@@ -1455,8 +1457,8 @@ export default function AttendanceReports() {
         {/* TAB 2: DETAILED DAILY ATTENDANCE LOG */}
         {!loading && viewTab === 'DETAILED' && (
           <>
-            <div className="table-scroll-container">
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', minWidth: '950px' }}>
+            <div className="table-scroll-container sticky-report-table-wrap">
+            <table className="sticky-report-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem', minWidth: '950px' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--bg-main)', borderBottom: '1px solid var(--border)' }}>
                   <th style={{ padding: '0.85rem 1rem', textAlign: 'left', fontWeight: 600, color: 'var(--text-muted)', fontSize: '0.75rem', textTransform: 'uppercase' }}>Date & Day</th>

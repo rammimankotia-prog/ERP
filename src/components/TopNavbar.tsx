@@ -384,6 +384,25 @@ export default function TopNavbar() {
             padding: 0 !important;
           }
         }
+
+        @media (max-width: 295px) {
+          .top-navbar {
+            padding: 0.35rem 0.35rem !important;
+            gap: 0.2rem !important;
+          }
+          .top-navbar-right {
+            gap: 0.2rem !important;
+          }
+          .mobile-hamburger-btn,
+          .nav-action-btn,
+          .nav-profile-avatar {
+            min-width: 36px !important;
+            width: 36px !important;
+            height: 48px !important;
+            min-height: 48px !important;
+            padding: 0 !important;
+          }
+        }
       `}</style>
     </header>
   );

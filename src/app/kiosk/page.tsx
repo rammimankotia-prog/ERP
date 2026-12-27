@@ -1643,18 +1643,20 @@ export default function KioskPage() {
             display: none !important;
           }
           .kiosk-pwd-btn {
-            padding: 0.28rem 0.55rem !important;
-            font-size: 0.72rem !important;
-            border-radius: 7px !important;
+            padding: 0.4rem 0.75rem !important;
+            min-height: 44px !important;
+            font-size: 0.78rem !important;
+            border-radius: 8px !important;
           }
           .kiosk-search-sort-bar {
             gap: 0.35rem !important;
           }
           .kiosk-search-input {
-            height: 38px !important;
+            min-height: 48px !important;
+            height: 48px !important;
             padding-left: 36px !important;
             padding-right: 32px !important;
-            font-size: 0.88rem !important;
+            font-size: 16px !important;
             border-radius: 9px !important;
           }
           .kiosk-search-icon {
@@ -1662,16 +1664,17 @@ export default function KioskPage() {
             left: 12px !important;
           }
           .kiosk-filter-row {
-            gap: 0.25rem !important;
-            padding-bottom: 2px !important;
+            gap: 0.35rem !important;
+            padding-bottom: 4px !important;
           }
           .kiosk-filter-label {
-            font-size: 0.65rem !important;
+            font-size: 0.68rem !important;
             margin-right: 0.15rem !important;
           }
           .kiosk-filter-pill {
-            padding: 0.22rem 0.52rem !important;
-            font-size: 0.72rem !important;
+            padding: 0.4rem 0.75rem !important;
+            min-height: 44px !important;
+            font-size: 0.78rem !important;
           }
           .kiosk-tab-hint { display: none !important; }
 

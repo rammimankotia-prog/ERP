@@ -3170,8 +3170,8 @@ export default function ShiftsManager() {
             </div>
 
             {/* Weekly Table */}
-            <div className="table-scroll-container">
-              <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '850px' }}>
+            <div className="table-scroll-container sticky-report-table-wrap">
+              <table className="sticky-report-table" style={{ width: '100%', borderCollapse: 'collapse', minWidth: '850px' }}>
                 <thead style={{ backgroundColor: 'var(--bg-main)' }}>
                   <tr>
                     <th
@@ -4276,6 +4276,16 @@ export default function ShiftsManager() {
 
       {/* Printable Sheet Styles for Staff Bulletin Board */}
       <style jsx global>{`
+        @media (max-width: 767px) {
+          .shifts-page-root .btn {
+            min-height: 48px !important;
+          }
+          .shifts-page-root select,
+          .shifts-page-root input.form-input {
+            min-height: 48px !important;
+            font-size: 16px !important;
+          }
+        }
         @media print {
           body {
             background: #fff !important;
