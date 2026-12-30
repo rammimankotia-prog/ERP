@@ -66,13 +66,13 @@
   box-sizing: border-box;
   word-break: break-word;
   overflow-wrap: break-word;
-  overflow: hidden;
 }
 
 .lp-accent-bar {
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 4px;
+  border-radius: 20px 20px 0 0;
   transition: background 0.35s ease;
 }
 .bar-green { background: linear-gradient(90deg, #059669, #10b981, #06b6d4); }
@@ -567,37 +567,130 @@
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 480px) {
+@media (max-width: 767px) {
   .lp-wrap {
-    padding: max(0.85rem, env(safe-area-inset-top)) max(0.65rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(0.65rem, env(safe-area-inset-left));
+    padding: max(0.65rem, env(safe-area-inset-top)) max(0.65rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(0.65rem, env(safe-area-inset-left));
+    justify-content: flex-start;
   }
   .lp-card {
-    padding: 1.25rem 0.95rem;
-    border-radius: 18px;
-    margin: auto 0;
+    padding: 0.95rem 0.9rem;
+    border-radius: 16px;
+    margin: 0 auto;
+  }
+  .lp-accent-bar {
+    border-radius: 16px 16px 0 0;
   }
   .lp-brand {
-    margin-bottom: 1rem;
-    padding-bottom: 0.85rem;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.6rem;
+    gap: 0.6rem;
   }
-  .lp-title {
-    font-size: 1.35rem;
+  .lp-brand-logo {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+  .lp-mode-switcher {
+    margin-bottom: 0.65rem;
+    padding: 0.25rem;
   }
   .lp-mode-btn {
-    padding: 0.65rem 0.5rem;
-    min-height: 52px;
+    padding: 0.5rem 0.45rem;
+    min-height: 48px;
   }
   .lp-mode-title {
     font-size: 0.8rem;
   }
   .lp-mode-hint {
-    font-size: 0.62rem;
+    display: none;
+  }
+  .lp-section-header {
+    margin-bottom: 0.65rem;
+  }
+  .lp-badge {
+    margin-bottom: 0.3rem;
+    font-size: 0.6rem;
+    padding: 0.18rem 0.6rem;
+  }
+  .lp-title {
+    font-size: 1.25rem;
+    margin-bottom: 0.15rem;
+  }
+  .lp-subtitle {
+    font-size: 0.72rem;
+    line-height: 1.3;
+  }
+  .lp-form {
+    gap: 0.6rem;
+  }
+  .lp-label {
+    font-size: 0.68rem;
+    margin-bottom: 0.25rem;
   }
   .lp-input-wrap {
-    min-height: 50px;
+    min-height: 48px;
+    padding: 0 0.7rem;
+  }
+  .lp-input {
+    padding: 0.65rem 0;
+  }
+  .lp-remember-box {
+    padding: 0.55rem 0.75rem;
+    gap: 0.6rem;
+    min-height: 48px;
+  }
+  .lp-remember-hint {
+    display: none;
+  }
+  .lp-geo-notice,
+  .lp-kiosk-notice {
+    padding: 0.55rem 0.75rem;
+    font-size: 0.72rem;
+    line-height: 1.35;
   }
   .lp-submit-btn {
-    min-height: 52px;
+    min-height: 50px;
+    padding: 0.8rem 1rem;
+    margin-top: 0.15rem;
+    font-size: 0.94rem;
+  }
+  .lp-admin-link {
+    margin-top: 0.85rem;
+    padding: 0.65rem 0.8rem;
+    gap: 0.5rem;
+  }
+  .lp-admin-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lp-footer {
+    margin-top: 0.75rem;
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .lp-card {
+    padding: 0.85rem 0.75rem;
+    border-radius: 14px;
+  }
+  .lp-mode-icon {
+    font-size: 1rem;
+  }
+  .lp-mode-btn {
+    justify-content: center;
+    text-align: center;
+    padding: 0.45rem 0.35rem;
+  }
+  .lp-mode-title {
+    white-space: normal;
+    line-height: 1.15;
+    font-size: 0.75rem;
+  }
+  .lp-remember-badge {
+    display: none;
   }
   .lp-admin-link {
     flex-direction: column;
@@ -606,52 +699,19 @@
   }
   .lp-admin-btn {
     width: 100%;
-    min-height: 48px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-}
-
-@media (max-width: 360px) {
-  .lp-card {
-    padding: 1.1rem 0.75rem;
-    border-radius: 16px;
-  }
-  .lp-mode-icon {
-    font-size: 1.05rem;
-  }
-  .lp-mode-hint {
-    display: none;
-  }
-  .lp-mode-btn {
-    justify-content: center;
-    text-align: center;
-    padding: 0.5rem 0.35rem;
-  }
-  .lp-mode-title {
-    white-space: normal;
-    line-height: 1.15;
-    font-size: 0.75rem;
-  }
-  .lp-remember-box {
-    padding: 0.65rem 0.75rem;
-  }
-  .lp-remember-badge {
-    display: none;
   }
 }
 
 @media (max-width: 300px) {
   .lp-wrap {
-    padding: max(0.5rem, env(safe-area-inset-top)) 0.4rem max(1rem, env(safe-area-inset-bottom)) 0.4rem;
+    padding: max(0.45rem, env(safe-area-inset-top)) 0.35rem max(0.75rem, env(safe-area-inset-bottom)) 0.35rem;
   }
   .lp-card {
-    padding: 1rem 0.65rem;
+    padding: 0.8rem 0.6rem;
   }
   .lp-mode-switcher {
     gap: 0.25rem;
-    padding: 0.25rem;
+    padding: 0.2rem;
   }
   .lp-mode-btn {
     gap: 0.25rem;

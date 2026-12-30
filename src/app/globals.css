@@ -261,8 +261,23 @@ html.dark input[type="date"]::-webkit-calendar-picker-indicator {
 /* Force 16px on ALL inputs/selects/textareas to prevent iOS auto-zoom */
 input, select, textarea {
   font-size: 16px !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
   -webkit-appearance: none;
   appearance: none;
+}
+
+input[type="checkbox"] {
+  -webkit-appearance: checkbox !important;
+  appearance: auto !important;
+}
+
+input[type="radio"] {
+  -webkit-appearance: radio !important;
+  appearance: auto !important;
 }
 
 input[type="date"] {

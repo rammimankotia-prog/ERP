@@ -505,7 +505,7 @@ export default function LoginPage() {
                     autoComplete="username"
                     value={staffId}
                     onChange={e => setStaffId(e.target.value)}
-                    placeholder="e.g. GG-1001 or staff@godwinhotels.com"
+                    placeholder="e.g. GG-1001 or staff email"
                     className="lp-input"
                   />
                 </div>
@@ -785,7 +785,7 @@ export default function LoginPage() {
                     autoComplete="username"
                     value={secId}
                     onChange={e => setSecId(e.target.value)}
-                    placeholder="e.g. GG-1002 or guard@godwinhotels.com"
+                    placeholder="e.g. sec-001 or guard email"
                     className="lp-input"
                   />
                 </div>
