@@ -1289,9 +1289,8 @@ export default function EmployeeDirectoryClient({ initialEmployees, branches, de
       ) : (
         <>
           {viewMode === 'table' && (
-        /* TABLE VIEW (Desktop >= 768px) */
+        /* TABLE VIEW */
         <div
-          className="desktop-only-table"
           style={{
             backgroundColor: 'var(--bg-card)',
             border: '1px solid var(--border)',
@@ -1634,9 +1633,9 @@ export default function EmployeeDirectoryClient({ initialEmployees, branches, de
         </div>
           )}
 
-        {/* CARDS GRID VIEW (Always visible on mobile < 768px, or on desktop when Cards selected) */}
+        {viewMode === 'cards' && (
         <div
-          className={viewMode === 'table' ? 'mobile-only-cards emp-cards-grid' : 'emp-cards-grid'}
+          className="emp-cards-grid"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
@@ -1818,6 +1817,7 @@ export default function EmployeeDirectoryClient({ initialEmployees, branches, de
             )
           })}
         </div>
+        )}
         </>
       )}
 

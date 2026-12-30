@@ -50,6 +50,7 @@ export default function AddEmployeeForm({
   const [copied, setCopied] = useState(false)
   const [offDays, setOffDays] = useState<string[]>(['Sunday'])
   const [swapShiftEligible, setSwapShiftEligible] = useState<boolean>(true)
+  const [showShiftEligibility, setShowShiftEligibility] = useState<boolean>(false)
   const [dayShiftStart, setDayShiftStart] = useState('09:00')
   const [dayShiftEnd, setDayShiftEnd] = useState('18:00')
   const [nightShiftStart, setNightShiftStart] = useState('20:00')
@@ -291,7 +292,7 @@ export default function AddEmployeeForm({
                     color: 'var(--primary)',
                   }}
                 >
-                  {createdResult.assignedRole || 'Employee'}
+                  {createdResult.assignedRole || createdResult.role || createdResult.designation || 'Employee'}
                 </span>
               </div>
               <div
@@ -364,29 +365,65 @@ export default function AddEmployeeForm({
             </div>
 
             {/* Action buttons */}
-            <div style={{ display: 'flex', gap: '0.75rem', flexDirection: 'column' }}>
-              <button
-                type="button"
-                onClick={() => {
-                  const summary = `Godwin Hotels Staff Credentials:\nName: ${createdResult.firstName} ${createdResult.lastName}\nStaff ID: ${createdResult.employeeId}\nRole: ${createdResult.assignedRole}\nLogin Email: ${createdResult.email}\nPassword: ${createdResult.generatedPassword || createdResult.password}\nLogin URL: https://grandgodwin.com/login`
-                  navigator.clipboard.writeText(summary)
-                  setCopied(true)
-                  setTimeout(() => setCopied(false), 2000)
-                }}
-                style={{
-                  width: '100%',
-                  padding: '0.75rem',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border)',
-                  backgroundColor: 'var(--bg-main)',
-                  color: 'var(--text-main)',
-                  fontWeight: 600,
-                  fontSize: '0.9rem',
-                  cursor: 'pointer',
-                }}
-              >
-                📋 {copied ? 'Credentials Copied to Clipboard!' : 'Copy All Credentials'}
-              </button>
+            {(() => {
+              const roleLabel = createdResult.assignedRole || createdResult.role || createdResult.designation || 'Employee'
+              const fullName = [createdResult.firstName, createdResult.lastName].filter(Boolean).join(' ')
+              const passwordVal = createdResult.generatedPassword || createdResult.password || ''
+              const summary = `Godwin Hotels Staff Credentials:\nName: ${fullName}\nStaff ID: ${createdResult.employeeId}\nRole: ${roleLabel}\nLogin Email: ${createdResult.email}\nPassword: ${passwordVal}\nLogin URL: https://grandgodwin.com/login`
+              const phoneDigits = String(createdResult.contactNo || '').replace(/\D/g, '')
+              const waPhone = phoneDigits.length === 10 ? `91${phoneDigits}` : phoneDigits.length > 10 ? phoneDigits : ''
+              const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(summary)}`
+
+              return (
+                <div style={{ display: 'flex', gap: '0.75rem', flexDirection: 'column' }}>
+                  <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(summary)
+                        setCopied(true)
+                        setTimeout(() => setCopied(false), 2000)
+                      }}
+                      style={{
+                        flex: '1 1 180px',
+                        padding: '0.75rem',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border)',
+                        backgroundColor: 'var(--bg-main)',
+                        color: 'var(--text-main)',
+                        fontWeight: 600,
+                        fontSize: '0.9rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      📋 {copied ? 'Credentials Copied!' : 'Copy All Credentials'}
+                    </button>
+
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        flex: '1 1 180px',
+                        padding: '0.75rem',
+                        borderRadius: '8px',
+                        border: '1px solid #16a34a',
+                        backgroundColor: '#16a34a',
+                        color: '#ffffff',
+                        fontWeight: 600,
+                        fontSize: '0.9rem',
+                        textDecoration: 'none',
+                        textAlign: 'center',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '0.45rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      💬 Share on WhatsApp
+                    </a>
+                  </div>
 
               <div className="add-emp-modal-actions" style={{ display: 'flex', gap: '0.75rem' }}>
                 <button
@@ -430,7 +467,9 @@ export default function AddEmployeeForm({
                   View Directory →
                 </button>
               </div>
-            </div>
+                </div>
+              )
+            })()}
           </div>
         </div>
       )}
@@ -1423,41 +1462,82 @@ export default function AddEmployeeForm({
           boxShadow: 'var(--shadow)',
         }}
       >
-        <div
+        <button
+          type="button"
+          onClick={() => setShowShiftEligibility((prev) => !prev)}
+          aria-expanded={showShiftEligibility}
           style={{
+            width: '100%',
             display: 'flex',
             alignItems: 'center',
-            gap: '0.65rem',
-            marginBottom: '1.25rem',
-            paddingBottom: '0.85rem',
-            borderBottom: '1px solid var(--border)',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+            padding: 0,
+            paddingBottom: showShiftEligibility ? '0.85rem' : 0,
+            marginBottom: showShiftEligibility ? '1.25rem' : 0,
+            border: 'none',
+            borderBottom: showShiftEligibility ? '1px solid var(--border)' : 'none',
+            background: 'transparent',
+            cursor: 'pointer',
+            textAlign: 'left',
           }}
         >
-          <div
-            style={{
-              width: '34px',
-              height: '34px',
-              borderRadius: '8px',
-              backgroundColor: 'rgba(139, 92, 246, 0.1)',
-              color: '#8b5cf6',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '1rem',
-            }}
-          >
-            🔄
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <div
+              style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: '8px',
+                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                color: '#8b5cf6',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '1rem',
+                flexShrink: 0,
+              }}
+            >
+              🔄
+            </div>
+            <div>
+              <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
+                Shift Eligibility
+              </h2>
+              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                Define whether this employee can be rostered for both Day and Night shifts (Swap Shift).
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
-              Shift Eligibility
-            </h2>
-            <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-              Define whether this employee can be rostered for both Day and Night shifts (Swap Shift).
-            </p>
-          </div>
-        </div>
 
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+            <span
+              style={{
+                fontSize: '0.74rem',
+                fontWeight: 700,
+                padding: '3px 9px',
+                borderRadius: '999px',
+                backgroundColor: swapShiftEligible ? 'rgba(139, 92, 246, 0.14)' : 'rgba(245, 158, 11, 0.14)',
+                color: swapShiftEligible ? '#8b5cf6' : '#d97706',
+              }}
+            >
+              {swapShiftEligible ? 'Swap Enabled' : 'Single Shift'}
+            </span>
+            <span
+              style={{
+                fontSize: '0.95rem',
+                color: 'var(--text-muted)',
+                transform: showShiftEligibility ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 0.2s ease',
+                display: 'inline-block',
+              }}
+            >
+              ▾
+            </span>
+          </div>
+        </button>
+
+        {showShiftEligibility && (
+          <>
         {/* Swap Shift Toggle Card */}
         <label
           style={{
@@ -1670,6 +1750,8 @@ export default function AddEmployeeForm({
               <strong>{selectedShift === 'NIGHT' ? 'Night Shift' : selectedShift === 'BREAK' ? 'Break Shift' : selectedShift === 'AFTERNOON' ? 'Afternoon Shift' : 'Morning Shift'}</strong>).
             </span>
           </div>
+        )}
+          </>
         )}
       </div>
 
