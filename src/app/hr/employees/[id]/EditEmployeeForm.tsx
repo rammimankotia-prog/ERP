@@ -45,6 +45,7 @@ export default function EditEmployeeForm({
 
   const [selectedShift, setSelectedShift] = useState<'MORNING' | 'AFTERNOON' | 'BREAK' | 'NIGHT'>(initialShift)
   const [swapShiftEligible, setSwapShiftEligible] = useState<boolean>(employee.swapShiftEligible !== false)
+  const [showShiftEligibility, setShowShiftEligibility] = useState<boolean>(false)
   const [dayShiftStart, setDayShiftStart] = useState(employee.dayShiftStart || employee.morningTime || '09:00')
   const [dayShiftEnd, setDayShiftEnd] = useState(employee.dayShiftEnd || employee.eveningTime || '18:00')
   const [nightShiftStart, setNightShiftStart] = useState(employee.nightShiftStart || '20:00')
@@ -1347,18 +1348,65 @@ export default function EditEmployeeForm({
 
         {/* Section 5: Shift Eligibility & Roster Rotation */}
         <div className="form-card" style={{ padding: '1.5rem', marginBottom: '1.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
-            <span style={{ fontSize: '1.5rem' }}>🔄</span>
-            <div>
-              <h2 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                Section 5: Shift Eligibility & Rotation
-              </h2>
-              <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                Define whether this employee can be rostered for both Day and Night shifts (Swap Shift).
-              </p>
+          <button
+            type="button"
+            onClick={() => setShowShiftEligibility((prev) => !prev)}
+            aria-expanded={showShiftEligibility}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.75rem',
+              padding: 0,
+              marginBottom: showShiftEligibility ? '1.25rem' : 0,
+              border: 'none',
+              background: 'transparent',
+              cursor: 'pointer',
+              textAlign: 'left',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <span style={{ fontSize: '1.5rem' }}>🔄</span>
+              <div>
+                <h2 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+                  Section 5: Shift Eligibility &amp; Rotation
+                </h2>
+                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                  Define whether this employee can be rostered for both Day and Night shifts (Swap Shift).
+                </p>
+              </div>
             </div>
-          </div>
 
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+              <span
+                style={{
+                  fontSize: '0.74rem',
+                  fontWeight: 700,
+                  padding: '3px 9px',
+                  borderRadius: '999px',
+                  backgroundColor: swapShiftEligible ? 'rgba(139, 92, 246, 0.14)' : 'rgba(245, 158, 11, 0.14)',
+                  color: swapShiftEligible ? '#8b5cf6' : '#d97706',
+                }}
+              >
+                {swapShiftEligible ? 'Swap Enabled' : 'Single Shift'}
+              </span>
+              <span
+                style={{
+                  fontSize: '0.95rem',
+                  color: 'var(--text-muted)',
+                  transform: showShiftEligibility ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transition: 'transform 0.2s ease',
+                  display: 'inline-block',
+                }}
+              >
+                ▾
+              </span>
+            </div>
+          </button>
+
+          {showShiftEligibility && (
+            <>
           {/* Swap Shift Toggle Card */}
           <label
             style={{
@@ -1570,6 +1618,8 @@ export default function EditEmployeeForm({
                 <strong>Single Shift Mode:</strong> This employee will remain locked in Shift Manager and cannot be swapped until this option is enabled.
               </span>
             </div>
+          )}
+            </>
           )}
         </div>
 
