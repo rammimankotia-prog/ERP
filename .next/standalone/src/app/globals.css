@@ -1,38 +1,39 @@
 /* Design System - Hotel ERP & Tour Management */
 
 :root {
-  /* Colors - Light Mode */
+  color-scheme: light;
+  /* Colors - Eye-Friendly Daytime Paper Mode */
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
   --secondary: #64748b;
-  --accent: #f59e0b;
-  --success: #10b981;
-  --error: #ef4444;
-  --warning: #f59e0b;
-  --info: #3b82f6;
+  --accent: #d97706;
+  --success: #059669;
+  --error: #dc2626;
+  --warning: #d97706;
+  --info: #2563eb;
 
-  --bg-main: #f8fafc;
-  --bg-card: #ffffff;
-  --card-bg: #ffffff;
+  --bg-main: #f3f4f6;
+  --bg-card: #fafaf9;
+  --card-bg: #fafaf9;
   --bg-sidebar: #1e293b;
-  --text-main: #0f172a;
-  --text-muted: #64748b;
-  --text-inverse: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #475569;
+  --text-inverse: #f8fafc;
   
-  --border: #e2e8f0;
-  --ring: rgba(37, 99, 235, 0.2);
+  --border: #cbd5e1;
+  --ring: rgba(37, 99, 235, 0.22);
 
   /* Glassmorphism */
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-bg: rgba(250, 250, 249, 0.85);
+  --glass-border: rgba(203, 213, 225, 0.55);
   --glass-blur: 10px;
 
   /* Spacing & Borders */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
-  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow: 0 2px 6px -1px rgb(15 23 42 / 0.08), 0 1px 3px -1px rgb(15 23 42 / 0.06);
+  --shadow-lg: 0 8px 16px -4px rgb(15 23 42 / 0.1), 0 4px 6px -4px rgb(15 23 42 / 0.06);
 
   /* Sidebar width tokens */
   --sidebar-width: 260px;
@@ -43,30 +44,32 @@
 html.dark,
 body.dark,
 .dark {
-  --bg-main: #0b1329;
-  --bg-card: #1e293b;
-  --card-bg: #1e293b;
-  --text-main: #f8fafc;
+  color-scheme: dark;
+  --bg-main: #0f172a;
+  --bg-card: #172133;
+  --card-bg: #172133;
+  --text-main: #e2e8f0;
   --text-muted: #94a3b8;
-  --border: #334155;
+  --border: #2a374a;
   
-  --glass-bg: rgba(30, 41, 59, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-bg: rgba(23, 33, 51, 0.82);
+  --glass-border: rgba(148, 163, 184, 0.14);
 }
 
 /* Explicit Light Mode Class */
 html.light,
 body.light,
 .light {
-  --bg-main: #f8fafc;
-  --bg-card: #ffffff;
-  --card-bg: #ffffff;
-  --text-main: #0f172a;
+  color-scheme: light;
+  --bg-main: #f3f4f6;
+  --bg-card: #fafaf9;
+  --card-bg: #fafaf9;
+  --text-main: #1e293b;
   --text-muted: #475569;
   --border: #cbd5e1;
   
-  --glass-bg: rgba(255, 255, 255, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.3);
+  --glass-bg: rgba(250, 250, 249, 0.85);
+  --glass-border: rgba(203, 213, 225, 0.55);
 }
 
 /* ===== RESET ===== */
@@ -303,13 +306,13 @@ select {
 /* ===== RESPONSIVE GRIDS ===== */
 .responsive-form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 1.25rem;
 }
 
 .shift-selector-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
   gap: 0.85rem;
 }
 

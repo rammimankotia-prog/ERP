@@ -29,10 +29,25 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         initialTheme = (prefersDark || isNightTime) ? 'dark' : 'light';
       }
       setTheme(initialTheme);
+      document.documentElement.style.colorScheme = initialTheme;
       document.documentElement.classList.toggle('dark', initialTheme === 'dark');
       document.documentElement.classList.toggle('light', initialTheme === 'light');
       document.body.classList.toggle('dark', initialTheme === 'dark');
       document.body.classList.toggle('light', initialTheme === 'light');
+
+      const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+      const handleSystemChange = (e: MediaQueryListEvent) => {
+        if (localStorage.getItem('GODWIN_ERP_THEME')) return;
+        const sysTheme: Theme = e.matches ? 'dark' : 'light';
+        setTheme(sysTheme);
+        document.documentElement.style.colorScheme = sysTheme;
+        document.documentElement.classList.toggle('dark', sysTheme === 'dark');
+        document.documentElement.classList.toggle('light', sysTheme === 'light');
+        document.body.classList.toggle('dark', sysTheme === 'dark');
+        document.body.classList.toggle('light', sysTheme === 'light');
+      };
+      mq?.addEventListener?.('change', handleSystemChange);
+      return () => mq?.removeEventListener?.('change', handleSystemChange);
     } catch (e) {
       console.warn('Could not read theme from storage', e);
     }
@@ -44,6 +59,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem('GODWIN_ERP_THEME', newTheme);
       localStorage.setItem('GODWIN_THEME', newTheme);
+      document.documentElement.style.colorScheme = newTheme;
       document.documentElement.classList.toggle('dark', newTheme === 'dark');
       document.documentElement.classList.toggle('light', newTheme === 'light');
       document.body.classList.toggle('dark', newTheme === 'dark');

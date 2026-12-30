@@ -1614,7 +1614,7 @@ export default function ShiftsManager() {
                 {editingShiftId ? '✏️ Edit Shift' : '✨ Create New Shift'}
               </h3>
               <form onSubmit={handleSaveShift} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1rem' }}>
                   <div className="form-group">
                     <label>Shift Name *</label>
                     <input
@@ -1686,7 +1686,7 @@ export default function ShiftsManager() {
                     <h4 style={{ color: '#38bdf8', marginBottom: '0.75rem', fontSize: '0.95rem' }}>
                       ☕ Break Shift Dual Slot Configuration
                     </h4>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '1rem' }}>
                       <div className="form-group">
                         <label>🌅 Morning Slot Start</label>
                         <input
@@ -1726,7 +1726,7 @@ export default function ShiftsManager() {
                     </div>
                   </div>
                 ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '1rem' }}>
                     <div className="form-group">
                       <label>Shift Start Time *</label>
                       <input
@@ -1783,7 +1783,7 @@ export default function ShiftsManager() {
               gap: 0.55rem !important;
             }
           `}</style>
-          <div className="shifts-top-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem' }}>
+          <div className="shifts-top-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '0.75rem' }}>
             {visibleShifts.map(shift => {
               const isBreak = shift.type === 'BREAK' || shift.type === 'SPLIT'
               const badgeColor = SHIFT_TYPE_COLOR[shift.type] || '#10b981'

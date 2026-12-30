@@ -807,7 +807,7 @@ export default function SettingsPage() {
           </div>
 
           <div style={{ background: theme === 'light' ? '#f8fafc' : '#1e293b', padding: '1.25rem', borderRadius: '14px', marginBottom: '1.5rem', border: theme === 'light' ? '1px solid #e2e8f0' : '1px solid #334155' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: '1rem' }}>
               <div>
                 <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase' }}>GitHub Webhook URL:</span>
                 <div style={{ fontFamily: 'monospace', fontSize: '0.85rem', color: '#2563eb', fontWeight: 700, wordBreak: 'break-all', marginTop: '0.25rem' }}>
