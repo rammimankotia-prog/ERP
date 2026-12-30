@@ -178,6 +178,19 @@ export default function LoginPage() {
         const empRoleLower = String(data.employee.role || '').toLowerCase();
         const empDesigLower = String(data.employee.designation || '').toLowerCase();
         const empDeptLower = String(data.employee.department || '').toLowerCase();
+        const empEmailLower = String(data.employee.email || '').toLowerCase();
+        const isAdminAccount =
+          empIdLower.startsWith('admin-') ||
+          empRoleLower === 'master admin' ||
+          empRoleLower === 'admin' ||
+          ['mail@godwinhotels.com', 'generalmanager@godwinhotels.com', 'ksareen@godwinhotels.com', 'vsareen@godwinhotels.com'].includes(empEmailLower);
+
+        if (isAdminAccount) {
+          setStaffError('Admin accounts cannot log into Staff Login. Please use the Admin Portal.');
+          setStaffLoading(false);
+          return;
+        }
+
         const isSecurityGuardAccount =
           empIdLower.startsWith('sec-') ||
           empCodeLower.startsWith('sec-') ||

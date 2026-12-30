@@ -298,7 +298,14 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Invalid password. Please verify your credentials.' }, { status: 401 })
       }
 
-      if (loginType === 'staff' && isSecurityAccount && !isMasterAdminAccount) {
+      if (loginType === 'staff' && isMasterAdminAccount) {
+        return NextResponse.json(
+          { error: 'Admin accounts cannot log into Staff Login. Please use the Admin Portal.' },
+          { status: 403 }
+        )
+      }
+
+      if (loginType === 'staff' && isSecurityAccount) {
         return NextResponse.json(
           { error: 'Security Guard ID cannot be used in Staff Login. Please switch to Security Login.' },
           { status: 403 }
