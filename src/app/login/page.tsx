@@ -383,32 +383,6 @@ export default function LoginPage() {
         {/* Top accent bar */}
         <div className={`lp-accent-bar ${mode === 'security' ? 'bar-blue' : 'bar-green'}`} />
 
-        {/* Hotel / Outlet brand */}
-        {(() => {
-          const hint = mode === 'security' ? (secId || urlUnitHint) : (staffId || urlUnitHint);
-          const brand = getOutletBrandInfo(hint, outletLogos);
-          const isDefaultGodwin = brand.branchId === 'branch-gg';
-          return (
-            <div className="lp-brand">
-              <div className="lp-brand-logo" style={{ background: 'transparent', padding: 0, overflow: 'hidden' }}>
-                <img
-                  src={brand.logoUrl}
-                  alt={`${brand.brandName} Logo`}
-                  width={42}
-                  height={42}
-                  style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '50%' }}
-                />
-              </div>
-              <div className="lp-brand-text">
-                <div className="lp-brand-name">{isDefaultGodwin ? 'Hotel Grand Godwin' : brand.brandName}</div>
-                <div className="lp-brand-sub">
-                  {isDefaultGodwin ? 'Godwin Deluxe · Delish Mama · Gelato · Valken' : 'Employee & Attendance Portal'}
-                </div>
-              </div>
-            </div>
-          );
-        })()}
-
         {/* Deactivated Notice Banner */}
         {deactivatedAlert && (
           <div style={{
