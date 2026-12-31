@@ -3,6 +3,7 @@
   "/_not-found/page": "app/_not-found/page.js",
   "/admin/login/page": "app/admin/login/page.js",
   "/api/admin/cleanup-employees/route": "app/api/admin/cleanup-employees/route.js",
+  "/api/admin/clear-tours/route": "app/api/admin/clear-tours/route.js",
   "/api/auth/deactivate/route": "app/api/auth/deactivate/route.js",
   "/api/auth/login/route": "app/api/auth/login/route.js",
   "/api/auth/reset/route": "app/api/auth/reset/route.js",

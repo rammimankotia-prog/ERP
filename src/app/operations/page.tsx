@@ -1,27 +1,23 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Sidebar from '@/components/Sidebar';
 import { useTheme } from '@/components/ThemeProvider';
+import { useAuth } from '@/components/AuthProvider';
 import Link from 'next/link';
 
 export default function OperationsPage() {
   const { theme } = useTheme();
+  const { user, isMasterAdmin } = useAuth();
   const [tours, setTours] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // Mocking the user for demonstration (Ajay)
-  const currentUser = {
-    id: 'ajay-123',
-    name: 'Ajay (Tour Manager)',
-    role: 'TOUR_MANAGER'
-  };
+  const [clearing, setClearing] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   useEffect(() => {
     fetch('/api/operations')
       .then(res => res.json())
       .then(data => {
-        setTours(data);
+        setTours(Array.isArray(data) ? data : []);
         setLoading(false);
       })
       .catch(err => {
@@ -29,6 +25,34 @@ export default function OperationsPage() {
         setLoading(false);
       });
   }, []);
+
+  const handleClearDummyTours = async () => {
+    if (clearing) return;
+    const ok = window.confirm('Clear all dummy/test tours and their expenses? This cannot be undone.');
+    if (!ok) return;
+    setClearing(true);
+    setStatusMsg(null);
+    try {
+      const res = await fetch('/api/admin/clear-tours', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clearAll: true }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setTours([]);
+        setStatusMsg(
+          `Cleared ${data.deleted?.quotationTours ?? 0} tour(s), ${data.deleted?.tourExpenses ?? 0} expense sheet(s), and ${data.deleted?.dailyExpenses ?? 0} daily expense row(s).`
+        );
+      } else {
+        setStatusMsg(data.error || 'Failed to clear tours.');
+      }
+    } catch {
+      setStatusMsg('Network error while clearing tours.');
+    } finally {
+      setClearing(false);
+    }
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -48,10 +72,35 @@ export default function OperationsPage() {
           </h1>
           <p>Manage active tours and track day-by-day expenses.</p>
         </div>
-        <div style={{ padding: '0.5rem 1rem', background: theme === 'light' ? '#f1f5f9' : '#1e293b', borderRadius: '12px', fontSize: '0.875rem', fontWeight: 600 }}>
-          Logged in as: <span style={{ color: '#3b82f6' }}>{currentUser.name}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+          {isMasterAdmin && tours.length > 0 && (
+            <button
+              type="button"
+              onClick={handleClearDummyTours}
+              disabled={clearing}
+              className="btn"
+              style={{
+                background: 'rgba(220, 38, 38, 0.12)',
+                color: '#dc2626',
+                border: '1px solid rgba(220, 38, 38, 0.35)',
+                fontWeight: 700,
+                cursor: clearing ? 'wait' : 'pointer',
+              }}
+            >
+              {clearing ? 'Clearing...' : '🗑️ Clear Dummy Tours'}
+            </button>
+          )}
+          <div style={{ padding: '0.5rem 1rem', background: theme === 'light' ? '#f1f5f9' : '#1e293b', borderRadius: '12px', fontSize: '0.875rem', fontWeight: 600 }}>
+            Logged in as: <span style={{ color: '#3b82f6' }}>{user?.name || 'Tour Manager'}</span>
+          </div>
         </div>
       </header>
+
+      {statusMsg && (
+        <div className="card" style={{ marginBottom: '1rem', padding: '0.85rem 1rem', borderColor: 'var(--primary)' }}>
+          {statusMsg}
+        </div>
+      )}
 
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: '1.5rem' }}>
         {loading ? (
@@ -95,7 +144,7 @@ export default function OperationsPage() {
                     Log Expenses
                   </button>
                 </Link>
-                {currentUser.role === 'ADMIN' && (
+                {(isMasterAdmin || user?.role === 'ADMIN') && (
                   <Link href={`/operations/${tour.id}/review`} style={{ flex: 1 }}>
                     <button className="btn btn-outline" style={{ width: '100%', padding: '0.6rem' }}>
                       Review

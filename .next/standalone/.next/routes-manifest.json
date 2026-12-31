@@ -116,6 +116,12 @@
       "namedRegex": "^/api/admin/cleanup\\-employees(?:/)?$"
     },
     {
+      "page": "/api/admin/clear-tours",
+      "regex": "^/api/admin/clear\\-tours(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/admin/clear\\-tours(?:/)?$"
+    },
+    {
       "page": "/api/auth/deactivate",
       "regex": "^/api/auth/deactivate(?:/)?$",
       "routeKeys": {},
