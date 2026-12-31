@@ -1,5 +1,5 @@
 var R=require("../../../../../../chunks/[turbopack]_runtime.js")("server/app/api/hr/leave/[id]/approve/route.js")
-R.c("server/chunks/src_lib_leaveStorage_ts_1km29hyyb-dlh._.js")
+R.c("server/chunks/src_lib_leaveStorage_ts_1itghpoao768-._.js")
 R.c("server/chunks/src_lib_email_ts_0_r3dgdgj_guw._.js")
 R.c("server/chunks/[externals]__088oj1vl39hd2._.js")
 R.c("server/chunks/node_modules_nodemailer_dist_esm_nodemailer_1psd1f8bvulzm.js")
