@@ -71,6 +71,11 @@ export default function OneTapPunchInterface({
   const [doubleDutyIn, setDoubleDutyIn] = useState<string | null>(employee.doubleDutyIn || null);
   const [doubleDutyOut, setDoubleDutyOut] = useState<string | null>(employee.doubleDutyOut || null);
   const [doubleDutyShift, setDoubleDutyShift] = useState<string | null>(employee.doubleDutyShift || null);
+  const [isFlexibleOutlet, setIsFlexibleOutlet] = useState<boolean>(() => {
+    const code = String(employee.employeeId || '').toUpperCase();
+    const br = String(employee.branch || '').toLowerCase();
+    return code.startsWith('DM-') || code.startsWith('DG-') || code.startsWith('VK-') || br.includes('delish') || br.includes('valken');
+  });
 
   const [processing, setProcessing] = useState(false);
   const [punchSuccess, setPunchSuccess] = useState<string | null>(null);
@@ -249,6 +254,9 @@ export default function OneTapPunchInterface({
         setDoubleDutyIn(data.doubleDutyIn || null);
         setDoubleDutyOut(data.doubleDutyOut || null);
         setDoubleDutyShift(data.doubleDutyShift || null);
+        if (typeof data.isFlexibleOutlet === 'boolean') {
+          setIsFlexibleOutlet(data.isFlexibleOutlet);
+        }
       } else {
         setCheckedIn(!!employee.checkedIn);
         setCheckedOut(!!employee.checkedOut);
@@ -301,7 +309,12 @@ export default function OneTapPunchInterface({
         setProcessing(false);
         return;
       }
-      if (checkedIn && checkedOut && doubleDutyIn) {
+      if (checkedIn && checkedOut && doubleDutyIn && !doubleDutyOut) {
+        setErrorMsg(`Your Double Duty Punch-In has already been recorded at ${formatTimeStr(doubleDutyIn)}.`);
+        setProcessing(false);
+        return;
+      }
+      if (checkedIn && checkedOut && doubleDutyIn && doubleDutyOut && !isFlexibleOutlet) {
         setErrorMsg(`Your Double Duty Punch-In has already been recorded at ${formatTimeStr(doubleDutyIn)}.`);
         setProcessing(false);
         return;
@@ -459,6 +472,7 @@ export default function OneTapPunchInterface({
         if (checkedOut || data.isDoubleDuty) {
           setIsDoubleDuty(true);
           setDoubleDutyIn(serverPunchInIso || new Date().toISOString());
+          setDoubleDutyOut(null);
           setDoubleDutyShift(data.shiftName || 'Double Duty');
           setPunchSuccess(`⚡ Double Duty Punch-In Recorded at ${timeFormatted} • 🟢 2nd Shift Started${geoNote}`);
         } else {
@@ -647,7 +661,13 @@ export default function OneTapPunchInterface({
     ? 'DOUBLE_IN'
     : !doubleDutyOut
     ? 'DOUBLE_OUT'
+    : isFlexibleOutlet
+    ? 'DOUBLE_IN'
     : 'DONE';
+
+  const displayInTime = (isDoubleDuty && doubleDutyIn) ? doubleDutyIn : punchInTime;
+  const displayOutTime = (isDoubleDuty && doubleDutyIn) ? doubleDutyOut : punchOutTime;
+  const isCurrentlyCompleted = isDoubleDuty && doubleDutyIn ? !!doubleDutyOut : checkedOut;
 
   return (
     <div className="ot-container">
@@ -993,12 +1013,12 @@ export default function OneTapPunchInterface({
         <div
           className="ot-live-status-box"
           style={{
-            backgroundColor: checkedOut
+            backgroundColor: isCurrentlyCompleted
               ? (isLight ? '#f8fafc' : 'rgba(30, 41, 59, 0.6)')
               : checkedIn
               ? (isLight ? '#ecfdf5' : 'rgba(16, 185, 129, 0.12)')
               : (isLight ? '#f8fafc' : 'rgba(15, 23, 42, 0.65)'),
-            border: checkedOut
+            border: isCurrentlyCompleted
               ? (isLight ? '1px solid #cbd5e1' : '1px solid rgba(148, 163, 184, 0.25)')
               : checkedIn
               ? (isLight ? '1px solid #a7f3d0' : '1px solid rgba(16, 185, 129, 0.35)')
@@ -1010,10 +1030,10 @@ export default function OneTapPunchInterface({
               <span className="ot-time-label" style={{ color: isLight ? '#64748b' : '#94a3b8' }}>
                 PUNCH IN
               </span>
-              <span className="ot-time-val" style={{ color: punchInTime ? '#10b981' : (isLight ? '#94a3b8' : '#64748b') }}>
-                {punchInTime ? formatTimeStr(punchInTime) : '--:--'}
+              <span className="ot-time-val" style={{ color: displayInTime ? '#10b981' : (isLight ? '#94a3b8' : '#64748b') }}>
+                {displayInTime ? formatTimeStr(displayInTime) : '--:--'}
               </span>
-              {punchInTime && (punchInMode === 'SECURITY' || punchInMode === 'KIOSK') && (
+              {displayInTime && (punchInMode === 'SECURITY' || punchInMode === 'KIOSK') && (
                 <span className="ot-mode-tag" style={{ color: '#10b981' }}>🛡️ Guard</span>
               )}
             </div>
@@ -1024,10 +1044,10 @@ export default function OneTapPunchInterface({
               <span className="ot-time-label" style={{ color: isLight ? '#64748b' : '#94a3b8' }}>
                 PUNCH OUT
               </span>
-              <span className="ot-time-val" style={{ color: punchOutTime ? '#ef4444' : (isLight ? '#94a3b8' : '#64748b') }}>
-                {punchOutTime ? formatTimeStr(punchOutTime) : '--:--'}
+              <span className="ot-time-val" style={{ color: displayOutTime ? '#ef4444' : (isLight ? '#94a3b8' : '#64748b') }}>
+                {displayOutTime ? formatTimeStr(displayOutTime) : '--:--'}
               </span>
-              {punchOutTime && (punchOutMode === 'SECURITY' || punchOutMode === 'KIOSK') && (
+              {displayOutTime && (punchOutMode === 'SECURITY' || punchOutMode === 'KIOSK') && (
                 <span className="ot-mode-tag" style={{ color: '#ef4444' }}>🛡️ Guard</span>
               )}
             </div>
@@ -1042,7 +1062,7 @@ export default function OneTapPunchInterface({
                 className="ot-time-val"
                 style={{
                   fontSize: '0.8rem',
-                  color: checkedOut
+                  color: isCurrentlyCompleted
                     ? (isLight ? '#475569' : '#cbd5e1')
                     : checkedIn
                     ? '#10b981'
@@ -1051,8 +1071,8 @@ export default function OneTapPunchInterface({
               >
                 {loadingStatus
                   ? 'Checking...'
-                  : checkedOut
-                  ? 'Done'
+                  : isCurrentlyCompleted
+                  ? (isFlexibleOutlet ? 'Ready' : 'Done')
                   : checkedIn
                   ? (dutyElapsed ? dutyElapsed.replace(' on duty', '') : 'Active')
                   : 'Pending'}

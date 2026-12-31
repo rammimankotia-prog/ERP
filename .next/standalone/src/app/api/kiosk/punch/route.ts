@@ -264,6 +264,7 @@ export async function GET(req: NextRequest) {
       shiftDisplay: rosterShift.shiftDisplay,
       isNightShift: record?.shiftName === 'Night Shift' || rosterShift.isNightShift,
       isOff: rosterShift.isOff,
+      isFlexibleOutlet: ['branch-dm', 'branch-dmg', 'branch-vk'].includes(resolveEmployeeBranch(emp).branchId),
     })
   } catch (err: any) {
     return NextResponse.json({ error: 'Failed to check status' }, { status: 500 })
@@ -545,16 +546,7 @@ export async function POST(req: NextRequest) {
             ? 'Admin'
             : 'Staff'
 
-          // Check if Double Duty is already completed
-          if (existRec.doubleDutyIn && existRec.doubleDutyOut) {
-            return NextResponse.json({
-              error: `Both your Regular Shift (${whoIn} at ${formattedInTime}) and Double Duty are already completed for today. Duplicate punch-in is not allowed.`,
-              alreadyPunched: true,
-              alreadyPunchedIn: true,
-              alreadyPunchedOut: true,
-              record: existRec
-            }, { status: 400 })
-          }
+          const isFlexibleOutlet = ['branch-dm', 'branch-dmg', 'branch-vk'].includes(resolveEmployeeBranch(emp).branchId)
 
           // Check if Double Duty is already active (awaiting checkout)
           if (existRec.doubleDutyIn && !existRec.doubleDutyOut) {
@@ -565,7 +557,18 @@ export async function POST(req: NextRequest) {
             }, { status: 400 })
           }
 
-          // === ALLOW DOUBLE DUTY PUNCH-IN ===
+          // Check if Double Duty is already completed (allow flexible re-check-in for Delish Mama / Gelato / Valken)
+          if (existRec.doubleDutyIn && existRec.doubleDutyOut && !isFlexibleOutlet) {
+            return NextResponse.json({
+              error: `Both your Regular Shift (${whoIn} at ${formattedInTime}) and Double Duty are already completed for today. Duplicate punch-in is not allowed.`,
+              alreadyPunched: true,
+              alreadyPunchedIn: true,
+              alreadyPunchedOut: true,
+              record: existRec
+            }, { status: 400 })
+          }
+
+          // === ALLOW DOUBLE DUTY / FLEXIBLE NEXT-SHIFT PUNCH-IN ===
           const punchInMinutes = parseTimeToISTMinutes(nowIso)
           // Detect shift for Double Duty
           let ddShift = 'Night Shift'
@@ -598,9 +601,43 @@ export async function POST(req: NextRequest) {
           const isDdLate = ddLateMinutes > ddGrace
           const ddStatus = isDdLate ? 'LATE' : 'PRESENT'
 
+          // Preserve multi-session history if employee already completed 2+ shifts today
+          const prevSessions = Array.isArray(existRec.sessions) ? existRec.sessions : []
+          if (prevSessions.length === 0 && existRec.punchIn) {
+            prevSessions.push({
+              in: existRec.punchIn,
+              out: existRec.punchOut || null,
+              inMode: existRec.punchInMode || null,
+              outMode: existRec.punchOutMode || null,
+              minutes: existRec.shift1TotalMinutes || existRec.totalMinutes || 0,
+              shiftName: existRec.shiftName || 'Shift 1',
+            })
+            if (existRec.doubleDutyIn) {
+              prevSessions.push({
+                in: existRec.doubleDutyIn,
+                out: existRec.doubleDutyOut || null,
+                inMode: existRec.doubleDutyInMode || null,
+                outMode: existRec.doubleDutyOutMode || null,
+                minutes: existRec.doubleDutyMinutes || 0,
+                shiftName: existRec.doubleDutyShift || 'Shift 2',
+              })
+            }
+          }
+          prevSessions.push({
+            in: nowIso,
+            out: null,
+            inMode: effectiveMode,
+            outMode: null,
+            minutes: 0,
+            shiftName: ddShift,
+          })
+
+          existRec.sessions = prevSessions
           existRec.isDoubleDuty = true
           existRec.doubleDutyIn = nowIso
+          existRec.doubleDutyOut = null
           existRec.doubleDutyInMode = effectiveMode
+          existRec.doubleDutyOutMode = null
           existRec.doubleDutyShift = ddShift
           existRec.doubleDutyScheduledTime = ddStart
           existRec.doubleDutyScheduledOut = ddEnd
@@ -790,7 +827,17 @@ export async function POST(req: NextRequest) {
           const ddOutTime = now.getTime()
           const ddMinutes = Math.max(0, Math.floor((ddOutTime - ddInTime) / 60000))
           const firstShiftMins = existRec.shift1TotalMinutes || existRec.totalMinutes || 0
-          const totalDayMinutes = firstShiftMins + ddMinutes
+          let totalDayMinutes = firstShiftMins + ddMinutes
+
+          if (Array.isArray(existRec.sessions) && existRec.sessions.length > 0) {
+            const lastIdx = existRec.sessions.length - 1
+            if (existRec.sessions[lastIdx] && !existRec.sessions[lastIdx].out) {
+              existRec.sessions[lastIdx].out = nowIso
+              existRec.sessions[lastIdx].outMode = effectiveMode
+              existRec.sessions[lastIdx].minutes = ddMinutes
+            }
+            totalDayMinutes = existRec.sessions.reduce((sum: number, s: any) => sum + (Number(s?.minutes) || 0), 0)
+          }
 
           existRec.doubleDutyOut = nowIso
           existRec.doubleDutyOutMode = effectiveMode

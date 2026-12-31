@@ -143,21 +143,6 @@ export function findActiveAttendanceForEmployee(
           return yesterdayRecord
         }
       }
-
-      // 2. COMPLETED NIGHT SHIFT THAT ENDED THIS MORNING (ON todayIST):
-      // Keep showing as "Shift Completed" during daytime rest hours until 16:00 (4:00 PM IST),
-      // so the employee doesn't immediately flip back to "Ready for Check-In" right after morning check-out.
-      if (!isYesterdayStillOpen && !todayRecord && currentISTMinutes < 960) {
-        const lastOutIso = yesterdayRecord.doubleDutyOut || yesterdayRecord.punchOut
-        if (lastOutIso) {
-          try {
-            const outDateIST = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date(lastOutIso))
-            if (outDateIST === todayIST) {
-              return yesterdayRecord
-            }
-          } catch {}
-        }
-      }
     }
   }
 
