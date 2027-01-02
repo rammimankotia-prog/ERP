@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import fs from 'fs'
 import path from 'path'
 import { getAllEmployees } from '@/lib/employeeData'
@@ -100,7 +101,29 @@ function getMergedEmployees(): any[] {
  */
 function writeEmployees(data: any[]): void {
   writeToAllTiers('hr_employees.json', data)
+  writeToAllTiers('hr_employees_backup.json', data)
 }
+
+const FALLBACK_BRANCHES = [
+  { id: 'branch-gg', name: 'Hotel Grand Godwin', prefix: 'GG' },
+  { id: 'branch-gd', name: 'Hotel Godwin Deluxe', prefix: 'GD' },
+  { id: 'branch-ig', name: 'Indian Grill', prefix: 'IG' },
+  { id: 'branch-cb', name: 'Cafe Brownie', prefix: 'CB' },
+  { id: 'branch-dm', name: 'Delish Mama', prefix: 'DM' },
+  { id: 'branch-dmg', name: 'Delish Mama and Gelato', prefix: 'DMG' },
+  { id: 'branch-vk', name: 'Valken', prefix: 'VK' },
+]
+
+const FALLBACK_DEPARTMENTS = [
+  { id: 'dept-1', name: 'Management' },
+  { id: 'dept-2', name: 'Front Office' },
+  { id: 'dept-3', name: 'Housekeeping' },
+  { id: 'dept-4', name: 'Security Guard' },
+  { id: 'dept-5', name: 'Accounts' },
+  { id: 'dept-6', name: 'Reservation' },
+  { id: 'dept-7', name: 'Food & Beverage' },
+  { id: 'dept-14', name: 'Kitchen & Culinary' },
+]
 
 function writeJson(file: string, data: any): void {
   const fileName = path.basename(file)
@@ -160,14 +183,40 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: 'Employee ID is required' }, { status: 400 })
     }
 
-    const employees = getMergedEmployees()
-    const index = employees.findIndex((e: any) => e.id === targetId || e.employeeId === targetId)
+    const employees = await getAllEmployees()
+    const targetLower = String(targetId).trim().toLowerCase()
+    const index = employees.findIndex((e: any) =>
+      String(e.id || '').trim().toLowerCase() === targetLower ||
+      String(e.employeeId || '').trim().toLowerCase() === targetLower
+    )
+
+    // Resolve fresh branch & department objects when branchId/departmentId are updated
+    const allBranches = [
+      ...readJson<any[]>(BRANCHES_FILE, LOCAL_BRANCHES_FILE, []),
+      ...FALLBACK_BRANCHES,
+    ]
+    const allDepartments = [
+      ...readJson<any[]>(DEPARTMENTS_FILE, LOCAL_DEPARTMENTS_FILE, []),
+      ...FALLBACK_DEPARTMENTS,
+    ]
+    const resolvedBranch = updates.branchId
+      ? allBranches.find((b: any) => b.id === updates.branchId)
+      : undefined
+    const resolvedDepartment = updates.departmentId
+      ? allDepartments.find((d: any) => d.id === updates.departmentId)
+      : undefined
+
+    const cleanUpdates: any = {
+      ...updates,
+      ...(resolvedBranch ? { branch: { id: resolvedBranch.id, name: resolvedBranch.name, prefix: resolvedBranch.prefix } } : {}),
+      ...(resolvedDepartment ? { department: { id: resolvedDepartment.id, name: resolvedDepartment.name } } : {}),
+    }
 
     let updatedRecord: any = null
     if (index !== -1) {
       updatedRecord = {
         ...employees[index],
-        ...updates,
+        ...cleanUpdates,
         updatedAt: new Date().toISOString()
       }
       employees[index] = updatedRecord
@@ -175,7 +224,7 @@ export async function PUT(req: NextRequest) {
       updatedRecord = {
         id: targetId,
         employeeId: employeeId || targetId,
-        ...updates,
+        ...cleanUpdates,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       }
@@ -200,9 +249,11 @@ export async function PUT(req: NextRequest) {
         data: {
           ...(prismaStatus ? { status: prismaStatus } : {}),
           ...(updatedRecord.firstName ? { firstName: updatedRecord.firstName } : {}),
-          ...(updatedRecord.lastName ? { lastName: updatedRecord.lastName } : {}),
+          ...(updatedRecord.lastName !== undefined ? { lastName: updatedRecord.lastName } : {}),
           ...(updatedRecord.contactNo ? { contactNo: updatedRecord.contactNo } : {}),
           ...(updatedRecord.designation ? { designation: updatedRecord.designation } : {}),
+          ...(updatedRecord.branchId ? { branchId: updatedRecord.branchId } : {}),
+          ...(updatedRecord.departmentId ? { departmentId: updatedRecord.departmentId } : {}),
           ...(updatedRecord.morningTime ? { morningTime: updatedRecord.morningTime } : {}),
           ...(updatedRecord.eveningTime ? { eveningTime: updatedRecord.eveningTime } : {}),
         }
@@ -211,6 +262,13 @@ export async function PUT(req: NextRequest) {
     } catch (e) {
       console.warn('Prisma DB sync notice in PUT /api/hr/employees:', e)
     }
+
+    try {
+      revalidatePath('/hr/employees')
+      revalidatePath('/hr/attendance')
+      revalidatePath('/hr/shifts')
+      revalidatePath('/kiosk')
+    } catch {}
 
     // Active vs Inactive registry management
     const isNowActive = updatedRecord.status === 'ACTIVE'

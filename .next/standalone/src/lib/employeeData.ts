@@ -304,7 +304,39 @@ export async function getAllEmployees(): Promise<any[]> {
               ? (existing.status === 'TERMINATED' || empStatus === 'TERMINATED' ? 'TERMINATED' : 'RESIGNED')
               : (jsonUpdatedAt >= prismaUpdatedAt ? empStatus : existing.status)
 
-            if (jsonUpdatedAt > prismaUpdatedAt || isDeactivated || existingIsDeactivated || isNight) {
+            if (jsonUpdatedAt > prismaUpdatedAt) {
+              map.set(key, {
+                ...existing,
+                firstName: emp.firstName ?? existing.firstName,
+                lastName: emp.lastName ?? existing.lastName,
+                contactNo: emp.contactNo ?? existing.contactNo,
+                designation: emp.designation ?? existing.designation,
+                employmentType: emp.employmentType ?? existing.employmentType,
+                branchId: emp.branchId || existing.branchId,
+                branch: emp.branch || existing.branch,
+                departmentId: emp.departmentId || existing.departmentId,
+                department: emp.department || existing.department,
+                doj: emp.doj || existing.doj,
+                dob: emp.dob || existing.dob,
+                gender: emp.gender || existing.gender,
+                address: emp.address ?? existing.address,
+                emergencyContact: emp.emergencyContact ?? existing.emergencyContact,
+                status: newStatus,
+                offDays: emp.offDays || existing.offDays || [],
+                morningTime: emp.morningTime || existing.morningTime,
+                eveningTime: emp.eveningTime || existing.eveningTime,
+                dayShiftStart: emp.dayShiftStart || existing.dayShiftStart,
+                dayShiftEnd: emp.dayShiftEnd || existing.dayShiftEnd,
+                swapShiftEligible: emp.swapShiftEligible !== undefined ? emp.swapShiftEligible : existing.swapShiftEligible,
+                isNightShift: isNight,
+                shiftName: emp.shiftName || existing.shiftName,
+                shiftType: emp.shiftType || existing.shiftType,
+                selectedShift: emp.selectedShift || existing.selectedShift,
+                nightShiftStart: emp.nightShiftStart || (isNight && isNightShiftTime(mTime, eTime) ? mTime : existing.nightShiftStart) || defaultNightStart,
+                nightShiftEnd: emp.nightShiftEnd || (isNight && isNightShiftTime(mTime, eTime) ? eTime : existing.nightShiftEnd) || defaultNightEnd,
+                updatedAt: emp.updatedAt || existing.updatedAt,
+              })
+            } else if (isDeactivated || existingIsDeactivated || isNight) {
               map.set(key, {
                 ...existing,
                 // Override mutable operational fields from JSON
@@ -318,7 +350,7 @@ export async function getAllEmployees(): Promise<any[]> {
                 selectedShift: emp.selectedShift || existing.selectedShift,
                 nightShiftStart: emp.nightShiftStart || (isNight && isNightShiftTime(mTime, eTime) ? mTime : existing.nightShiftStart) || defaultNightStart,
                 nightShiftEnd: emp.nightShiftEnd || (isNight && isNightShiftTime(mTime, eTime) ? eTime : existing.nightShiftEnd) || defaultNightEnd,
-                updatedAt: emp.updatedAt || existing.updatedAt,
+                updatedAt: existing.updatedAt || emp.updatedAt,
               })
             }
           }
