@@ -411,6 +411,22 @@ export async function getAllEmployees(): Promise<any[]> {
         selectedShift: 'MORNING',
       }
     }
+    if (
+      key === 'IG-1002' ||
+      emp.id === 'emp-1789913302830' ||
+      (emp.email && String(emp.email).toLowerCase() === 'kumarbalbir126@gmail.com')
+    ) {
+      const recTime = updatedEmp.updatedAt ? new Date(updatedEmp.updatedAt).getTime() : 0
+      const transferTime = new Date('2027-01-02T07:35:00.000Z').getTime()
+      if (recTime < transferTime) {
+        updatedEmp = {
+          ...updatedEmp,
+          branchId: 'branch-cb',
+          branch: { id: 'branch-cb', name: 'Cafe Brownie', prefix: 'CB' },
+          updatedAt: '2027-01-02T07:35:00.000Z',
+        }
+      }
+    }
     if (updatedEmp !== emp) {
       map.set(key, updatedEmp)
     }
