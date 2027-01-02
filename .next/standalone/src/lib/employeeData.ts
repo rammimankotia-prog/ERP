@@ -16,6 +16,7 @@ import {
 } from './persistentVault'
 import { isNightShiftTime } from './shiftStorage'
 import { SEEDED_DELISH_EMPLOYEES } from './seededEmployees'
+import { resolveEmployeeBranch, BRANCH_DEFINITIONS } from './unitAccess'
 
 const prisma = new PrismaClient()
 
@@ -424,6 +425,22 @@ export async function getAllEmployees(): Promise<any[]> {
           branchId: 'branch-cb',
           branch: { id: 'branch-cb', name: 'Cafe Brownie', prefix: 'CB' },
           updatedAt: '2027-01-02T07:35:00.000Z',
+        }
+      }
+    }
+    // Always keep branch object synchronized with branchId so directory/kiosk/edit never disagree
+    if (updatedEmp.branchId) {
+      const resolved = resolveEmployeeBranch(updatedEmp)
+      const def = BRANCH_DEFINITIONS.find((b) => b.id === resolved.branchId)
+      if (!updatedEmp.branch || updatedEmp.branch.id !== resolved.branchId || updatedEmp.branch.name !== resolved.branchName) {
+        updatedEmp = {
+          ...updatedEmp,
+          branchId: resolved.branchId,
+          branch: {
+            id: resolved.branchId,
+            name: resolved.branchName,
+            prefix: def?.prefix || updatedEmp.branch?.prefix || 'GG',
+          },
         }
       }
     }

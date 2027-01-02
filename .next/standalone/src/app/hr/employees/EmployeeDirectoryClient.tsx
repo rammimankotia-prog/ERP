@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { resolveEmployeeBranch } from '@/lib/unitAccess'
 
 const LOCAL_STORAGE_KEY = 'godwin_erp_employees_v2'
 
@@ -447,7 +448,8 @@ export default function EmployeeDirectoryClient({ initialEmployees, branches, de
         (emp.designation || '').toLowerCase().includes(search.toLowerCase()) ||
         (emp.contactNo || '').includes(search)
 
-      const matchesBranch = !selectedBranch || emp.branch?.id === selectedBranch || emp.branchId === selectedBranch
+      const resolvedBranchId = resolveEmployeeBranch(emp).branchId
+      const matchesBranch = !selectedBranch || resolvedBranchId === selectedBranch
 
       const empDeptObj = emp.department || departments.find((d) => d.id === emp.departmentId)
       const empDeptName = (empDeptObj?.name || '').trim().toLowerCase()
@@ -1461,7 +1463,7 @@ export default function EmployeeDirectoryClient({ initialEmployees, branches, de
                       {/* Branch & Department */}
                       <td style={{ padding: '1rem 1.25rem' }}>
                         <div style={{ fontWeight: 500, color: 'var(--text-main)', fontSize: '0.9rem' }}>
-                          {emp.branch?.name || 'Grand Godwin'}
+                          {resolveEmployeeBranch(emp).branchName || emp.branch?.name || 'Grand Godwin'}
                         </div>
                         <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginTop: '2px' }}>
                           {emp.department?.name || 'Front Office'}
@@ -1736,7 +1738,7 @@ export default function EmployeeDirectoryClient({ initialEmployees, branches, de
                     <div>
                       <div style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>Branch</div>
                       <div style={{ fontWeight: 500, color: 'var(--text-main)', marginTop: '2px' }}>
-                        {emp.branch?.name || 'Hotel Grand Godwin'}
+                        {resolveEmployeeBranch(emp).branchName || emp.branch?.name || 'Hotel Grand Godwin'}
                       </div>
                     </div>
                     <div>
