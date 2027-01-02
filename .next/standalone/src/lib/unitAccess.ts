@@ -72,7 +72,7 @@ export function resolveEmployeeBranch(emp: any): { branchId: string; branchName:
   if (rawBranchId) {
     const byId = BRANCH_DEFINITIONS.find((b) => b.id.toLowerCase() === rawBranchId.toLowerCase());
     if (byId) {
-      return { branchId: byId.id, branchName: branchName || byId.name };
+      return { branchId: byId.id, branchName: byId.name };
     }
   }
 
