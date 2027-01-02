@@ -329,7 +329,7 @@
     "email": "umuthapa91@gmail.com",
     "password": "Godwin#4430",
     "contactNo": "9810582168",
-    "branchId": "branch-ig",
+    "branchId": "branch-cb",
     "departmentId": "dept-14",
     "designation": "Manager",
     "morningTime": "13:00",
@@ -346,9 +346,9 @@
     "emergencyContact": "",
     "address": "",
     "branch": {
-      "id": "branch-ig",
-      "name": "Indian Grill",
-      "prefix": "IG"
+      "id": "branch-cb",
+      "name": "Cafe Brownie",
+      "prefix": "CB"
     },
     "department": {
       "id": "dept-14",
@@ -403,7 +403,7 @@
     "email": "kumarbalbir126@gmail.com",
     "password": "Godwin#6560",
     "contactNo": "8595393291",
-    "branchId": "branch-ig",
+    "branchId": "branch-cb",
     "departmentId": "dept-14",
     "designation": "Manager",
     "morningTime": "09:00",
@@ -420,9 +420,9 @@
     "emergencyContact": "",
     "address": "",
     "branch": {
-      "id": "branch-ig",
-      "name": "Indian Grill",
-      "prefix": "IG"
+      "id": "branch-cb",
+      "name": "Cafe Brownie",
+      "prefix": "CB"
     },
     "department": {
       "id": "dept-14",
@@ -430,7 +430,7 @@
     },
     "role": "Manager",
     "createdAt": "2026-09-21T05:23:10.657Z",
-    "updatedAt": "2026-09-23T14:26:14.866Z"
+    "updatedAt": "2027-01-02T07:35:00.000Z"
   },
   {
     "id": "emp-1789639298580",
@@ -799,7 +799,7 @@
     "email": "lalit@godwinhotels.com",
     "password": "Godwin#9485",
     "contactNo": "9205652709",
-    "branchId": "branch-ig",
+    "branchId": "branch-cb",
     "departmentId": "dept-14",
     "designation": "Supervisor",
     "morningTime": "19:00",
@@ -824,9 +824,9 @@
     "emergencyContact": "",
     "address": "",
     "branch": {
-      "id": "branch-ig",
-      "name": "Indian Grill",
-      "prefix": "IG"
+      "id": "branch-cb",
+      "name": "Cafe Brownie",
+      "prefix": "CB"
     },
     "department": {
       "id": "dept-14",
@@ -844,7 +844,7 @@
     "email": "Virendra@godwinhotels.com",
     "password": "Godwin#6318",
     "contactNo": "9971488205",
-    "branchId": "branch-ig",
+    "branchId": "branch-cb",
     "departmentId": "dept-14",
     "designation": "Captain",
     "morningTime": "08:00",
@@ -861,9 +861,9 @@
     "emergencyContact": "",
     "address": "Hotel Grand Godwin Booking",
     "branch": {
-      "id": "branch-ig",
-      "name": "Indian Grill",
-      "prefix": "IG"
+      "id": "branch-cb",
+      "name": "Cafe Brownie",
+      "prefix": "CB"
     },
     "department": {
       "id": "dept-14",
