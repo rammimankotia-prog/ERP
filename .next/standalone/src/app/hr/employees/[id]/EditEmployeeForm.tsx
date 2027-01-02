@@ -31,6 +31,7 @@ export default function EditEmployeeForm({
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [selectedBranchId, setSelectedBranchId] = useState<string>(employee.branchId || branches[0]?.id || '')
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<string>(employee.departmentId || '')
   const [currentStatus, setCurrentStatus] = useState<EmployeeStatus>(employee.status || 'ACTIVE')
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -73,15 +74,42 @@ export default function EditEmployeeForm({
 
   const selectedBranch = branches.find((b) => b.id === selectedBranchId)
 
-  // Filter departments by selected branch if branchId is linked, and deduplicate by name
-  const availableDepartments = departments
-    .filter((d) => {
-      if (!d.branchId || !selectedBranchId) return true
-      return d.branchId === selectedBranchId
-    })
-    .filter((d, idx, arr) => {
-      return arr.findIndex((item) => item.name.trim().toLowerCase() === d.name.trim().toLowerCase()) === idx
-    })
+  const FALLBACK_DEPARTMENTS: Department[] = [
+    { id: 'dept-1', name: 'Management' },
+    { id: 'dept-2', name: 'Front Office' },
+    { id: 'dept-3', name: 'Housekeeping' },
+    { id: 'dept-4', name: 'Security Guard' },
+    { id: 'dept-5', name: 'Accounts' },
+    { id: 'dept-6', name: 'Reservation' },
+    { id: 'dept-7', name: 'Food & Beverage' },
+    { id: 'dept-14', name: 'Kitchen & Culinary' },
+  ]
+
+  // Build deduplicated department list: prioritize branch-matched & employee's current department,
+  // and always include all standard hotel/outlet departments so the dropdown is never empty.
+  const allDeptCandidates = [...(departments || []), ...FALLBACK_DEPARTMENTS]
+  const sortedCandidates = [
+    ...allDeptCandidates.filter((d) => d.id === employee.departmentId),
+    ...allDeptCandidates.filter((d) => d.branchId === selectedBranchId),
+    ...allDeptCandidates,
+  ]
+  const availableDepartments = sortedCandidates.filter((d, idx, arr) => {
+    const nameKey = d.name.trim().toLowerCase()
+    return arr.findIndex((item) => item.name.trim().toLowerCase() === nameKey) === idx
+  })
+
+  // Resolve initial/current departmentId cleanly (match by id or name)
+  const resolvedDepartmentId = (() => {
+    if (selectedDepartmentId && availableDepartments.some((d) => d.id === selectedDepartmentId)) {
+      return selectedDepartmentId
+    }
+    const empDeptName = String(employee.department || '').trim().toLowerCase()
+    if (empDeptName) {
+      const byName = availableDepartments.find((d) => d.name.trim().toLowerCase() === empDeptName)
+      if (byName) return byName.id
+    }
+    return availableDepartments[0]?.id || ''
+  })()
 
   const formatDate = (date: any) => {
     if (!date) return ''
@@ -813,7 +841,8 @@ export default function EditEmployeeForm({
               <select
                 required
                 name="departmentId"
-                defaultValue={employee.departmentId}
+                value={resolvedDepartmentId}
+                onChange={(e) => setSelectedDepartmentId(e.target.value)}
                 className="form-input"
                 style={{
                   width: '100%',
